@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Journal des actions — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html" class="actif">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Administrateur<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h2>Journal des actions</h2></div>
+    <div class="card">
+      <div class="barre-outils">
+        <select><option>Tous les types</option><option>creation</option><option>modification</option><option>suppression</option><option>restauration</option><option>connexion</option><option>refus_acces</option></select>
+        <select><option>Toutes les entités</option><option>clients</option><option>produits</option><option>commandes</option><option>utilisateurs</option></select>
+        <input type="date" style="width:auto;">
+        <input type="date" style="width:auto;">
+      </div>
+      <table>
+        <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Entité</th><th>Détails</th></tr>
+        <tr><td>2026-12-07 14:32</td><td>lala@papeterie.test</td><td>creation</td><td>commandes #1042</td><td>Commande créée pour Rakoto Lala</td></tr>
+        <tr><td>2026-12-07 14:10</td><td>gestion@papeterie.test</td><td>modification</td><td>produits #7</td><td>Prix unitaire modifié</td></tr>
+        <tr><td>2026-12-07 11:05</td><td>—</td><td>refus_acces</td><td>pages protégées</td><td>Tentative d'accès sans connexion</td></tr>
+        <tr><td>2026-12-06 17:48</td><td>admin@papeterie.test</td><td>suppression</td><td>clients #12</td><td>Client déplacé en corbeille</td></tr>
+        <tr><td>2026-12-06 09:15</td><td>toky@papeterie.test</td><td>connexion</td><td>—</td><td>Connexion réussie</td></tr>
+      </table>
+      <div class="pagination"><span class="actif">1</span><a href="#">2</a><a href="#">Suivant ›</a></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

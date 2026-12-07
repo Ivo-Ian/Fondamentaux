@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Catégories — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html" class="actif">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Gestionnaire<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h2>Catégories</h2>
+      <a class="btn btn-primaire" href="#">+ Nouvelle catégorie</a>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Nom</th><th>Description</th><th>Produits</th><th>Actions</th></tr>
+        <tr><td>Écriture</td><td>Stylos, crayons, marqueurs</td><td>12</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer cette catégorie ?')">Supprimer</a></td></tr>
+        <tr><td>Classement</td><td>Cahiers, classeurs, agrafeuses</td><td>9</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer cette catégorie ?')">Supprimer</a></td></tr>
+        <tr><td>Fournitures</td><td>Papier, enveloppes, chemises</td><td>15</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer cette catégorie ?')">Supprimer</a></td></tr>
+        <tr><td>Consommables</td><td>Encres, cartouches, toner</td><td>6</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer cette catégorie ?')">Supprimer</a></td></tr>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

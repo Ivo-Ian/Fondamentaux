@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier un client · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a class="is-active" aria-current="page" href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Suivi</p>
+                <a href="12-journal-corbeille.html">Journal</a>
+                <a href="12-journal-corbeille.html#corbeille">Corbeille <span class="count">3</span></a>
+                <p class="nav-section">Compte</p>
+                <a href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">HG</span>
+                <span class="sidebar-user-info">
+                    <strong>Hery Gestion</strong>
+                    <small>Gestionnaire</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <a href="04-clients-liste.html">Clients</a>
+                    <span class="sep">/</span>
+                    <span class="current">Modifier</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Gestionnaire</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">HG</span>
+                        <span>Hery Gestion</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">Fiche client</p>
+                        <h1>Modifier le client</h1>
+                        <p class="page-sub">Rakoto Andry · créé le 01/11/2026 par Lala Caisse.</p>
+                    </div>
+                    <div class="page-actions">
+                        <a class="btn btn-secondary" href="05-client-detail.html">← Retour à la fiche</a>
+                    </div>
+                </div>
+
+                <div class="form-layout">
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Informations du client</h2>
+                            <span class="muted">Les champs <span class="req">*</span> sont obligatoires</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-error" role="alert" style="margin-bottom: 18px;">
+                                <span class="alert-icon">!</span>
+                                <div>
+                                    <strong>Le formulaire contient une erreur.</strong>
+                                    <p>Corrigez le champ signalé en rouge, puis enregistrez à nouveau.</p>
+                                </div>
+                            </div>
+
+                            <form class="form" action="05-client-detail.html" method="get">
+                                <input type="hidden" name="_csrf" value="jeton-anti-csrf-de-demonstration">
+
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="nom">Nom <span class="req">*</span></label>
+                                        <input id="nom" name="nom" type="text" value="Rakoto" maxlength="100" required>
+                                    </div>
+                                    <div class="field">
+                                        <label for="prenom">Prénom</label>
+                                        <input id="prenom" name="prenom" type="text" value="Andry" maxlength="100">
+                                    </div>
+                                    <div class="field has-error">
+                                        <label for="email">E-mail</label>
+                                        <input id="email" name="email" type="email" value="andry.rakoto@example.com"
+                                               aria-invalid="true" aria-describedby="email-error">
+                                        <span class="error" id="email-error">Cet e-mail est déjà utilisé par un autre client.</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="telephone">Téléphone</label>
+                                        <input id="telephone" name="telephone" type="tel" value="034 00 000 01">
+                                        <span class="hint">Format libre : mobile, fixe ou international.</span>
+                                    </div>
+                                    <div class="field field-full">
+                                        <label for="adresse">Adresse</label>
+                                        <textarea id="adresse" name="adresse" placeholder="Quartier, ville…">Antananarivo</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <a class="btn btn-ghost" href="05-client-detail.html">Annuler</a>
+                                    <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <div class="form-side">
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Règles de saisie</h2>
+                            </div>
+                            <div class="card-body small muted" style="display: flex; flex-direction: column; gap: 10px;">
+                                <p style="margin: 0;"><strong style="color: var(--ink);">Nom</strong> : obligatoire, 100 caractères maximum.</p>
+                                <p style="margin: 0;"><strong style="color: var(--ink);">E-mail</strong> : facultatif, mais unique s'il est renseigné.</p>
+                                <p style="margin: 0;"><strong style="color: var(--ink);">Téléphone</strong> : facultatif, non unique.</p>
+                                <p style="margin: 0;"><strong style="color: var(--ink);">Adresse</strong> : texte libre, 255 caractères maximum.</p>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Métadonnées</h2>
+                            </div>
+                            <div class="card-body">
+                                <dl class="summary-list">
+                                    <div><dt>Identifiant</dt><dd>#1</dd></div>
+                                    <div><dt>Créé le</dt><dd>01/11/2026</dd></div>
+                                    <div><dt>Créé par</dt><dd>Lala Caisse</dd></div>
+                                    <div><dt>Commandes</dt><dd><a class="link" href="05-client-detail.html">2 commandes</a></dd></div>
+                                </dl>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

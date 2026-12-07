@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Client — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html" class="actif">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Gestionnaire<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h2>Nouveau client</h2><a href="clients.html">← Retour à la liste</a></div>
+
+    <div class="card">
+      <form class="form-grid">
+        <div><label>Nom *</label><input type="text" value="Rakoto"></div>
+        <div><label>Prénom</label><input type="text" value="Lala"></div>
+        <div><label>E-mail</label><input type="email" value="lala@exemple.mg"></div>
+        <div><label>Téléphone</label><input type="text" value="+261 32 00 000 01"></div>
+        <div class="pleine"><label>Adresse</label><input type="text" value="Lot II M 12, Antananarivo"></div>
+        <div class="pleine" style="display:flex;gap:10px;">
+          <a class="btn btn-secondaire" href="clients.html">Annuler</a>
+          <button class="btn btn-primaire" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Commandes du client</h3>
+      <table>
+        <tr><th>N°</th><th>Date</th><th>Statut</th><th>Total</th></tr>
+        <tr><td>#1042</td><td>2026-12-01</td><td><span class="badge badge-payee">payee</span></td><td>85 000 Ar</td></tr>
+        <tr><td>#1038</td><td>2026-11-20</td><td><span class="badge badge-livree">livree</span></td><td>120 000 Ar</td></tr>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Clients — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html" class="actif">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Gestionnaire<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h2>Clients</h2>
+      <a class="btn btn-primaire" href="client_formulaire.html">+ Nouveau client</a>
+    </div>
+
+    <div class="card">
+      <div class="barre-outils">
+        <input type="search" placeholder="Rechercher (nom, e-mail, téléphone)…" style="width:280px;">
+        <select><option>Tous</option><option>Avec commandes</option><option>Sans commande</option></select>
+        <select><option>Tri : nom A→Z</option><option>Tri : plus récent</option></select>
+      </div>
+      <table>
+        <tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Commandes</th><th>Actions</th></tr>
+        <tr><td>Rakoto Lala</td><td>lala@exemple.mg</td><td>+261 32 00 000 01</td><td>5</td>
+            <td><a href="client_formulaire.html">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce client ?')">Supprimer</a></td></tr>
+        <tr><td>Rabe Andry</td><td>andry@exemple.mg</td><td>+261 33 00 000 02</td><td>3</td>
+            <td><a href="client_formulaire.html">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce client ?')">Supprimer</a></td></tr>
+        <tr><td>Razafindrakoto Toky</td><td>toky@exemple.mg</td><td>+261 34 00 000 03</td><td>8</td>
+            <td><a href="client_formulaire.html">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce client ?')">Supprimer</a></td></tr>
+        <tr><td>Randrianarivo Miora</td><td>—</td><td>+261 35 00 000 04</td><td>1</td>
+            <td><a href="client_formulaire.html">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce client ?')">Supprimer</a></td></tr>
+      </table>
+      <div class="pagination">
+        <span class="actif">1</span><a href="#">2</a><a href="#">3</a><a href="#">Suivant ›</a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
