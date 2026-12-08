@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <div class="auth">
+        <aside class="auth-aside">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <div class="auth-quote">
+                <h2>Tout compte fait, une papeterie bien tenue.</h2>
+                <p>Clients, catalogue, commandes et stock réunis dans un seul outil simple.</p>
+                <ul class="auth-points">
+                    <li>Commandes et stock mis à jour ensemble</li>
+                    <li>Accès adaptés à chaque rôle</li>
+                    <li>Tableau de bord pour décider vite</li>
+                </ul>
+            </div>
+            <div class="auth-aside-foot">Maquette statique · Application de gestion de papeterie</div>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="auth-head">
+                    <h1>Bon retour</h1>
+                    <p>Connectez-vous pour reprendre la gestion de la papeterie.</p>
+                </div>
+
+                <form class="auth-form" action="03-tableau-de-bord.html" method="get">
+                    <div class="field">
+                        <label for="email">E-mail</label>
+                        <input id="email" name="email" type="email" autocomplete="username"
+                               placeholder="vous@papeterie.test" value="gestion@papeterie.test" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Mot de passe</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                               placeholder="Votre mot de passe" required>
+                    </div>
+                    <div class="auth-meta">
+                        <label class="check-row"><input type="checkbox" name="remember"> Se souvenir de moi</label>
+                        <a href="#" class="link">Mot de passe oublié ?</a>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+                </form>
+
+                <p class="auth-foot">Pas encore de compte ? <a href="02-inscription.html">Créer un compte</a></p>
+
+                <div class="demo-box">
+                    <strong>Comptes de démonstration</strong>
+                    <code>admin@papeterie.test</code> · <code>gestion@papeterie.test</code><br>
+                    <code>lala@papeterie.test</code> · <code>toky@papeterie.test</code><br>
+                    Mot de passe : <code>Passw0rd!</code>
+                </div>
+
+                <a class="back-link" href="index.html">← Retour aux maquettes</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

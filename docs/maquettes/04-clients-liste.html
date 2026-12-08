@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clients · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a class="is-active" aria-current="page" href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Suivi</p>
+                <a href="12-journal-corbeille.html">Journal</a>
+                <a href="12-journal-corbeille.html#corbeille">Corbeille <span class="count">3</span></a>
+                <p class="nav-section">Compte</p>
+                <a href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">HG</span>
+                <span class="sidebar-user-info">
+                    <strong>Hery Gestion</strong>
+                    <small>Gestionnaire</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <span class="current">Clients</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Gestionnaire</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">HG</span>
+                        <span>Hery Gestion</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">Répertoire</p>
+                        <h1>Clients</h1>
+                        <p class="page-sub">8 fiches actives · particuliers et collectivités.</p>
+                    </div>
+                    <div class="page-actions">
+                        <a class="btn btn-secondary" href="12-journal-corbeille.html#corbeille">Corbeille</a>
+                        <a class="btn btn-primary" href="06-client-formulaire.html">+ Nouveau client</a>
+                    </div>
+                </div>
+
+                <section class="card">
+                    <div class="toolbar">
+                        <div class="search">
+                            <label class="hide-sm" for="q" style="position:absolute;left:-9999px;">Rechercher un client</label>
+                            <input id="q" type="search" placeholder="Rechercher un nom, un e-mail, un téléphone…">
+                        </div>
+                        <label class="toolbar-label" for="tri">Trier</label>
+                        <select id="tri" class="select">
+                            <option>Nom (A → Z)</option>
+                            <option>Nom (Z → A)</option>
+                            <option>Plus récents</option>
+                            <option>Plus de commandes</option>
+                        </select>
+                        <select class="select" aria-label="Filtrer les clients">
+                            <option>Tous les clients</option>
+                            <option>Avec e-mail</option>
+                            <option>Sans e-mail</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Téléphone</th>
+                                    <th>Adresse</th>
+                                    <th>Commandes</th>
+                                    <th>Créé le</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="cell-main">
+                                            <strong>Rakoto Andry</strong>
+                                            <small>andry.rakoto@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td>034 00 000 01</td>
+                                    <td>Antananarivo</td>
+                                    <td>2</td>
+                                    <td>01/11/2026</td>
+                                    <td class="row-actions">
+                                        <a href="05-client-detail.html">Voir</a>
+                                        <a href="06-client-formulaire.html">Modifier</a>
+                                        <button class="danger" type="button">Supprimer</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="cell-main">
+                                            <strong>Rasoa Miora</strong>
+                                            <small>miora.rasoa@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td>033 00 000 02</td>
+                                    <td>Ambohimanarina</td>
+                                    <td>1</td>
+                                    <td>01/11/2026</td>
+                                    <td class="row-actions">
+                                        <a href="05-client-detail.html">Voir</a>
+                                        <a href="06-client-formulaire.html">Modifier</a>
+                                        <button class="danger" type="button">Supprimer</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="cell-main">
+                                            <strong>Randria Faly</strong>
+                                            <small>faly.randria@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td>032 00 000 03</td>
+                                    <td>Analakely</td>
+                                    <td>0</td>
+                                    <td>02/11/2026</td>
+                                    <td class="row-actions">
+                                        <a href="05-client-detail.html">Voir</a>
+                                        <a href="06-client-formulaire.html">Modifier</a>
+                                        <button class="danger" type="button">Supprimer</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="cell-main">
+                                            <strong>Rabe Njaka</strong>
+                                            <small class="muted">Aucun e-mail</small>
+                                        </div>
+                                    </td>
+                                    <td>034 00 000 04</td>
+                                    <td>Ivandry</td>
+                                    <td>1</td>
+                                    <td>02/11/2026</td>
+                                    <td class="row-actions">
+                                        <a href="05-client-detail.html">Voir</a>
+                                        <a href="06-client-formulaire.html">Modifier</a>
+                                        <button class="danger" type="button">Supprimer</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="cell-main">
+                                            <strong>Ratsimba Volana</strong>
+                                            <small>volana.r@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td>033 00 000 05</td>
+                                    <td>Itaosy</td>
+                                    <td>1</td>
+                                    <td>03/11/2026</td>
+                                    <td class="row-actions">
+                                        <a href="05-client-detail.html">Voir</a>
+                                        <a href="06-client-formulaire.html">Modifier</a>
+                                        <button class="danger" type="button">Supprimer</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <span>1–5 sur 8 clients</span>
+                        <div class="pages">
+                            <span class="is-disabled">←</span>
+                            <a class="is-active" href="#" aria-current="page">1</a>
+                            <a href="#">2</a>
+                            <a href="#">→</a>
+                        </div>
+                    </div>
+                </section>
+
+                <p class="small muted" style="margin-top: 12px;">La suppression est logique : le client part dans la corbeille et peut être restauré par un gestionnaire.</p>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

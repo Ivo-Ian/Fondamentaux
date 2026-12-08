@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Produits — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html">Clients</a>
+      <a href="produits.html" class="actif">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Gestionnaire<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h2>Produits</h2>
+      <a class="btn btn-primaire" href="#">+ Nouveau produit</a>
+    </div>
+
+    <div class="card">
+      <div class="barre-outils">
+        <input type="search" placeholder="Rechercher (référence, nom)…" style="width:260px;">
+        <select><option>Toutes les catégories</option><option>Fournitures</option><option>Classement</option><option>Écriture</option></select>
+        <label style="font-weight:normal;"><input type="checkbox" style="width:auto;"> Stock faible uniquement</label>
+      </div>
+      <table>
+        <tr><th>Référence</th><th>Nom</th><th>Catégorie</th><th>Prix unitaire</th><th>Stock</th><th>Actions</th></tr>
+        <tr><td>STY-050</td><td>Stylo bille bleu (boîte de 50)</td><td>Écriture</td><td>2 000 Ar</td><td>120</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a></td></tr>
+        <tr><td>CAH-96G</td><td>Cahier 96 pages grands carreaux</td><td>Classement</td><td>5 000 Ar</td><td>85</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a></td></tr>
+        <tr><td>PAP-A4</td><td>Papier A4 80g (ramette)</td><td>Fournitures</td><td>3 000 Ar</td><td>60</td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a></td></tr>
+        <tr><td>ENK-N01</td><td>Encre cartouche noire</td><td>Consommables</td><td>12 000 Ar</td><td><span class="badge badge-stock">4</span></td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a></td></tr>
+        <tr><td>AGR-STD</td><td>Agrafeuse standard</td><td>Classement</td><td>8 500 Ar</td><td><span class="badge badge-stock">2</span></td>
+            <td><a href="#">Modifier</a> · <a href="#" onclick="return confirm('Supprimer ce produit ?')">Supprimer</a></td></tr>
+      </table>
+      <div class="pagination"><span class="actif">1</span><a href="#">2</a></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

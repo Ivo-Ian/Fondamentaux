@@ -1,0 +1,65 @@
+/* Maquettes — Papeterie */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f9; color: #2c3e50; font-size: 14px; }
+a { color: #2471a3; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* --- Layout --- */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: #1f3a5f; color: #dce6f1; padding: 20px 0; flex-shrink: 0; }
+.sidebar h1 { font-size: 18px; padding: 0 20px 20px; border-bottom: 1px solid #2c5282; }
+.sidebar nav a { display: block; padding: 10px 20px; color: #dce6f1; }
+.sidebar nav a:hover, .sidebar nav a.actif { background: #2c5282; text-decoration: none; }
+.sidebar .user { margin-top: auto; padding: 15px 20px; border-top: 1px solid #2c5282; font-size: 12px; }
+.main { flex: 1; padding: 25px 30px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.topbar h2 { font-size: 22px; }
+
+/* --- Cartes / tableaux --- */
+.card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e8ecf1; }
+th { background: #f0f4f8; font-size: 12px; text-transform: uppercase; color: #566573; }
+tr:hover td { background: #f8fafc; }
+
+/* --- Boutons / formulaires --- */
+.btn { display: inline-block; padding: 8px 16px; border-radius: 5px; border: none; cursor: pointer; font-size: 14px; }
+.btn-primaire { background: #2471a3; color: #fff; }
+.btn-secondaire { background: #e8ecf1; color: #2c3e50; }
+.btn-danger { background: #c0392b; color: #fff; }
+.btn-petit { padding: 4px 10px; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfd8e3; border-radius: 5px; font-size: 14px; margin-top: 4px; }
+label { font-weight: 600; font-size: 13px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.form-grid .pleine { grid-column: 1 / -1; }
+
+/* --- Badges / alertes --- */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge-attente { background: #fef9e7; color: #9a7d0a; }
+.badge-payee { background: #eafaf1; color: #1e8449; }
+.badge-livree { background: #e8f4fd; color: #2471a3; }
+.badge-annulee { background: #fdedec; color: #c0392b; }
+.badge-stock { background: #fdedec; color: #c0392b; }
+.badge-ok { background: #eafaf1; color: #1e8449; }
+
+/* --- KPIs --- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+.kpi { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.kpi .valeur { font-size: 26px; font-weight: 700; color: #1f3a5f; }
+.kpi .label { color: #7f8c8d; font-size: 13px; }
+
+/* --- Divers --- */
+.barre-outils { display: flex; gap: 10px; align-items: center; margin-bottom: 15px; flex-wrap: wrap; }
+.barre-outils input[type="search"], .barre-outils select { width: auto; margin-top: 0; }
+.pagination { margin-top: 15px; display: flex; gap: 5px; }
+.pagination a, .pagination span { padding: 6px 12px; border: 1px solid #cfd8e3; border-radius: 4px; }
+.pagination .actif { background: #2471a3; color: #fff; border-color: #2471a3; }
+.graphique { height: 220px; background: linear-gradient(180deg,#2471a3,#5dade2); border-radius: 6px; display: flex; align-items: flex-end; padding: 15px; gap: 12px; }
+.graphique div { flex: 1; background: rgba(255,255,255,.75); border-radius: 4px 4px 0 0; }
+
+/* --- Pages publiques (connexion, etc.) --- */
+.public { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#1f3a5f,#2c5282); }
+.public .card { width: 400px; }
+.public h1 { font-size: 20px; margin-bottom: 5px; }
+.public .sous-titre { color: #7f8c8d; margin-bottom: 20px; font-size: 13px; }
+.lien-bas { text-align: center; margin-top: 15px; font-size: 13px; }

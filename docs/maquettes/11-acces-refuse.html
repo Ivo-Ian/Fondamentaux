@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accès refusé · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Compte</p>
+                <a href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">LC</span>
+                <span class="sidebar-user-info">
+                    <strong>Lala Caisse</strong>
+                    <small>Utilisateur</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <span class="current">Accès refusé</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Utilisateur</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">LC</span>
+                        <span>Lala Caisse</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="error-page">
+                    <section class="card error-card">
+                        <p class="error-code">403</p>
+                        <h1>Accès refusé</h1>
+                        <p>
+                            Votre rôle (<strong>Utilisateur</strong>) ne vous permet pas d'accéder à la gestion des comptes.
+                            Cette page est réservée aux administrateurs.
+                        </p>
+                        <p class="small muted">Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+                        <div class="error-actions">
+                            <a class="btn btn-primary" href="03-tableau-de-bord.html">Retour au tableau de bord</a>
+                            <a class="btn btn-secondary" href="01-connexion.html">Me déconnecter</a>
+                        </div>
+                        <p class="error-note">Cette tentative a été enregistrée dans le journal des actions (type <span class="mono">refus_acces</span>).</p>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

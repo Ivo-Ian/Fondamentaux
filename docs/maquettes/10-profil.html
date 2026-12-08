@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon profil · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Suivi</p>
+                <a href="12-journal-corbeille.html">Journal</a>
+                <a href="12-journal-corbeille.html#corbeille">Corbeille <span class="count">3</span></a>
+                <p class="nav-section">Compte</p>
+                <a class="is-active" aria-current="page" href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">HG</span>
+                <span class="sidebar-user-info">
+                    <strong>Hery Gestion</strong>
+                    <small>Gestionnaire</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <span class="current">Mon profil</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Gestionnaire</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">HG</span>
+                        <span>Hery Gestion</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">Compte</p>
+                        <h1>Mon profil</h1>
+                        <p class="page-sub">Hery Gestion · gestion@papeterie.test · gestionnaire.</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-success" role="status" style="margin-bottom: 18px;">
+                    <span class="alert-icon">✓</span>
+                    <div>
+                        <strong>Vos informations ont été enregistrées.</strong>
+                        <p>Aucune autre action n'est nécessaire.</p>
+                    </div>
+                </div>
+
+                <div class="form-layout">
+                    <div class="stack">
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Informations personnelles</h2>
+                                <span class="muted">Les champs <span class="req">*</span> sont obligatoires</span>
+                            </div>
+                            <div class="card-body">
+                                <form class="form" action="10-profil.html" method="get">
+                                    <input type="hidden" name="_csrf" value="jeton-anti-csrf-de-demonstration">
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label for="nom">Nom complet <span class="req">*</span></label>
+                                            <input id="nom" name="nom" type="text" value="Hery Gestion" required>
+                                        </div>
+                                        <div class="field">
+                                            <label for="email">E-mail <span class="req">*</span></label>
+                                            <input id="email" name="email" type="email" value="gestion@papeterie.test" required>
+                                            <span class="hint">Une vérification sera demandée si vous le modifiez.</span>
+                                        </div>
+                                        <div class="field">
+                                            <label for="langue">Langue de l'interface</label>
+                                            <select id="langue" name="langue">
+                                                <option selected>Français</option>
+                                                <option>Malagasy</option>
+                                                <option>English</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="role">Rôle</label>
+                                            <input id="role" name="role" type="text" value="Gestionnaire" readonly>
+                                            <span class="hint">Seul un administrateur peut modifier votre rôle.</span>
+                                        </div>
+                                        <div class="field field-full">
+                                            <label class="check-row">
+                                                <input type="checkbox" name="notifications" checked>
+                                                Recevoir les notifications de l'application (stock bas, commandes en attente).
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button class="btn btn-primary" type="submit">Enregistrer les informations</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Mot de passe</h2>
+                                <span class="muted">Dernière modification : 01/12/2026</span>
+                            </div>
+                            <div class="card-body">
+                                <form class="form" action="10-profil.html" method="get">
+                                    <input type="hidden" name="_csrf" value="jeton-anti-csrf-de-demonstration">
+                                    <div class="form-grid">
+                                        <div class="field field-full">
+                                            <label for="ancien">Mot de passe actuel <span class="req">*</span></label>
+                                            <input id="ancien" name="ancien" type="password" autocomplete="current-password" required>
+                                        </div>
+                                        <div class="field">
+                                            <label for="nouveau">Nouveau mot de passe <span class="req">*</span></label>
+                                            <input id="nouveau" name="nouveau" type="password" autocomplete="new-password" minlength="8" required>
+                                            <span class="hint">8 caractères minimum, 12 recommandés.</span>
+                                        </div>
+                                        <div class="field">
+                                            <label for="confirmation">Confirmation <span class="req">*</span></label>
+                                            <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" minlength="8" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button class="btn btn-secondary" type="submit">Mettre à jour le mot de passe</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside class="form-side">
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Compte</h2>
+                            </div>
+                            <div class="card-body">
+                                <dl class="summary-list">
+                                    <div><dt>Rôle</dt><dd><span class="badge badge-brand">Gestionnaire</span></dd></div>
+                                    <div><dt>Statut</dt><dd><span class="badge badge-success">Actif</span></dd></div>
+                                    <div><dt>Membre depuis</dt><dd>01/12/2026</dd></div>
+                                    <div><dt>Dernière connexion</dt><dd>07/12/2026 · 08:12</dd></div>
+                                    <div><dt>E-mail vérifié</dt><dd>Oui</dd></div>
+                                </dl>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Session</h2>
+                            </div>
+                            <div class="card-body">
+                                <p class="small muted" style="margin-top: 0;">Vous êtes connecté sur ce navigateur. La session expire après une période d'inactivité.</p>
+                                <a class="btn btn-secondary btn-block" href="01-connexion.html">Se déconnecter</a>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Confidentialité</h2>
+                            </div>
+                            <div class="card-body small muted">
+                                Votre mot de passe n'est jamais affiché. Il est stocké sous forme de hash et ne peut pas être récupéré, seulement remplacé.
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

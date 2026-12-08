@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maquettes de l'interface · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <main class="gallery">
+        <header class="gallery-head">
+            <div>
+                <p class="eyebrow">Application de gestion de papeterie</p>
+                <h1>Maquettes de l'interface</h1>
+                <p>
+                    12 écrans HTML/CSS statiques pour visualiser l'application avant développement :
+                    parcours d'authentification, tableau de bord, gestion des clients, produits et commandes,
+                    profil, page 403 et journal.
+                </p>
+                <div class="palette" aria-label="Palette de couleurs">
+                    <span class="swatch"><span style="--c: #225c50"></span>Vert encre</span>
+                    <span class="swatch"><span style="--c: #c96a3d"></span>Terracotta</span>
+                    <span class="swatch"><span style="--c: #f4efe4"></span>Papier</span>
+                    <span class="swatch"><span style="--c: #fffdf8"></span>Surface</span>
+                    <span class="swatch"><span style="--c: #20302d"></span>Encre</span>
+                </div>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-secondary" href="../cahier_des_charges.md">Cahier des charges</a>
+                <a class="btn btn-primary" href="01-connexion.html">Commencer la visite →</a>
+            </div>
+        </header>
+
+        <section class="gallery-section">
+            <h2>Authentification <small>2 écrans</small></h2>
+            <div class="gallery-grid">
+                <a class="screen-card" href="01-connexion.html">
+                    <div class="screen-thumb thumb-dark"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Visiteur</span><span class="num">01</span></div>
+                        <h3>Connexion</h3>
+                        <p>Formulaire e-mail / mot de passe, comptes de démonstration et lien vers l'inscription.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="02-inscription.html">
+                    <div class="screen-thumb thumb-dark"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Visiteur</span><span class="num">02</span></div>
+                        <h3>Inscription</h3>
+                        <p>Création de compte employé, règles du mot de passe et confirmation.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <h2>Pilotage <small>1 écran</small></h2>
+            <div class="gallery-grid">
+                <a class="screen-card" href="03-tableau-de-bord.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Gestionnaire</span><span class="num">03</span></div>
+                        <h3>Tableau de bord</h3>
+                        <p>CA du mois, commandes, clients, stock bas, meilleures ventes et statuts.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <h2>Gestion <small>6 écrans</small></h2>
+            <div class="gallery-grid">
+                <a class="screen-card" href="04-clients-liste.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Clients</span><span class="num">04</span></div>
+                        <h3>Liste des clients</h3>
+                        <p>Recherche, tri, pagination et actions rapides sur les fiches actives.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="05-client-detail.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Clients</span><span class="num">05</span></div>
+                        <h3>Détail d'un client</h3>
+                        <p>Coordonnées, résumé, historique et commandes liées. Confirmation de suppression incluse.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="06-client-formulaire.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Clients</span><span class="num">06</span></div>
+                        <h3>Formulaire client</h3>
+                        <p>Création / modification, validation serveur et état d'erreur champ par champ.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="07-produits-liste.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Produits</span><span class="num">07</span></div>
+                        <h3>Catalogue produits</h3>
+                        <p>Catégories, prix, stock, seuil d'alerte et état de disponibilité.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="08-commandes-liste.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Commandes</span><span class="num">08</span></div>
+                        <h3>Liste des commandes</h3>
+                        <p>Filtres par statut, date et employé ; totaux issus de la vue SQL.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="09-commande-nouvelle.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Commandes</span><span class="num">09</span></div>
+                        <h3>Nouvelle commande</h3>
+                        <p>Client, lignes, quantités, contrôle du stock et récapitulatif du total.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <h2>Compte &amp; administration <small>3 écrans</small></h2>
+            <div class="gallery-grid">
+                <a class="screen-card" href="10-profil.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Compte</span><span class="num">10</span></div>
+                        <h3>Mon profil</h3>
+                        <p>Informations personnelles, préférences et changement de mot de passe.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="11-acces-refuse.html">
+                    <div class="screen-thumb thumb-accent"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Système</span><span class="num">11</span></div>
+                        <h3>Accès refusé (403)</h3>
+                        <p>Page vue par un utilisateur qui tente d'atteindre une zone réservée aux administrateurs.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+                <a class="screen-card" href="12-journal-corbeille.html">
+                    <div class="screen-thumb"><span class="thumb-panel"></span></div>
+                    <div class="screen-body">
+                        <div class="screen-kicker"><span>Administration</span><span class="num">12</span></div>
+                        <h3>Journal &amp; corbeille</h3>
+                        <p>Historique des actions, éléments supprimés, restauration et suppression définitive.</p>
+                        <span class="screen-open">Ouvrir l'écran →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <footer class="gallery-foot">
+            Maquettes statiques HTML/CSS · Les liens entre écrans fonctionnent, les formulaires ne sont pas connectés à l'application.
+            Voir aussi le <a href="../cahier_des_charges.md">cahier des charges</a> et le <a href="../../README.md">README</a> du projet.
+        </footer>
+    </main>
+</body>
+</html>
