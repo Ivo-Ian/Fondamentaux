@@ -340,3 +340,175 @@ supprimer(id, requete) -> reponse
 - [ ] Unicité sans tenir compte de la casse en SQLite : `COLLATE NOCASE` ou `LOWER()` ?
 - [ ] Pourquoi vérifier le rôle côté serveur et pas seulement cacher le bouton ?
 - [ ] Deux utilisateurs modifient le stock en même temps : comment éviter de perdre une mise à jour ? (transaction)
+
+---
+---
+---
+---
+---
+
+# Todo : module Client
+
+Les noms sont écrits sans technologie précise. Adaptez-les à votre framework (noms de fichiers, syntaxe, façon de déclarer les routes).
+Les noms de tables et de colonnes viennent de `papeterie_simple.sql`.
+
+## 1. Fichiers à créer
+
+| Fichier | Rôle |
+|---|---|
+| `routes` (ajout) | `GET /clients`, `GET/POST /clients/creer`, `GET/POST /clients/{id}/modifier`, `POST /clients/{id}/supprimer`, optionnel `POST /clients/{id}/restaurer` |
+| `controleur_client` | Reçoit la requête, appelle le service, choisit la réponse |
+| `service_client` | Logique : valider, vérifier l'e-mail, créer/modifier/supprimer |
+| `depot_client` | Seul fichier qui écrit du SQL sur `clients` |
+| `validation_client` | Règles de validation des champs |
+| `vue_liste_clients` | Tableau filtrable des clients |
+| `vue_formulaire_client` | Formulaire de création/modification |
+| `vue_detail_client` (optionnel) | Fiche d'un client et de ses commandes |
+| `messages` (ajout) | Textes des erreurs et des succès, centralisés |
+| `test_client` | Tests du service et de la validation |
+
+## 2. Signatures à écrire
+
+```
+# --- depot_client ---
+listerClients(filtres: dict) -> liste                   # {recherche, tri, inclureSupprimes}
+trouverClient(id: entier) -> dict | null
+emailClientExiste(email: texte, idIgnore: entier | null) -> booleen
+compterCommandes(clientId: entier) -> entier
+creerClient(nom, prenom, email, telephone, adresse, creePar) -> entier   # renvoie l'id créé
+modifierClient(id, nom, prenom, email, telephone, adresse) -> booleen
+supprimerClient(id) -> booleen                          # supprime_le = maintenant (suppression logique)
+restaurerClient(id) -> booleen                          # optionnel : supprime_le = NULL
+
+# --- validation_client ---
+validerClient(donnees: dict) -> dict                    # {champ: message}, dict vide si tout est valide
+validerNomClient(nom: texte) -> texte | null
+validerPrenomClient(prenom: texte) -> texte | null
+validerEmailClient(email: texte) -> texte | null
+validerTelephone(telephone: texte) -> texte | null
+validerAdresse(adresse: texte) -> texte | null
+
+# --- service_client ---
+creerClient(donnees: dict, utilisateurId: entier | null) -> Resultat
+modifierClient(id: entier, donnees: dict) -> Resultat
+supprimerClient(id: entier) -> Resultat
+#   Resultat = { ok: booleen, erreurs: dict, clientId: entier | null }
+
+# --- controleur_client ---
+lister(requete) -> reponse
+afficherFormulaireCreation() -> reponse
+creer(requete) -> reponse
+afficherFormulaireModification(id) -> reponse
+modifier(id, requete) -> reponse
+supprimer(id, requete) -> reponse
+restaurer(id, requete) -> reponse                       # optionnel
+```
+
+## 3. Ce que doit faire `creerClient` (dans l'ordre)
+
+- [ ] Nettoyer les entrées : `trim`, e-mail en minuscules, téléphone normalisé (chiffres et `+` conservé), chaîne vide convertie en `NULL` pour prénom, e-mail, téléphone et adresse
+- [ ] Appeler `validerClient` ; si des erreurs existent, les renvoyer sans rien écrire en base
+- [ ] Si un e-mail est fourni, vérifier `emailClientExiste` (l'e-mail doit être unique)
+- [ ] Récupérer `creePar` depuis la session (utilisateur connecté) : **jamais depuis le formulaire**
+- [ ] Appeler `creerClient` avec `cree_le` = date et heure UTC et `supprime_le = NULL`
+- [ ] Renvoyer `Resultat` avec l'id créé
+
+## 4. Règles des services et des modifications
+
+- [ ] `modifierClient` : mêmes contrôles que la création, en excluant le client courant du test d'unicité de l'e-mail ; refuser un client inconnu ou supprimé
+- [ ] `modifierClient` ne touche jamais à `cree_par`, `cree_le` ni `supprime_le`
+- [ ] `supprimerClient` : suppression logique (`supprime_le = date et heure UTC`), **jamais** `DELETE`, car `commandes.client_id` référence la ligne
+- [ ] La suppression logique reste possible même si le client a des commandes : l'historique des commandes est conservé
+- [ ] `restaurerClient` (optionnel) : remettre `supprime_le = NULL`
+- [ ] Un e-mail vide est stocké `NULL`, jamais `''` : sinon l'index `UNIQUE` interdirait un deuxième client sans e-mail
+- [ ] Comparer l'e-mail sans tenir compte de la casse (SQLite est sensible à la casse par défaut)
+- [ ] N'accepter que les champs prévus : ignorer `id`, `cree_par`, `cree_le`, `supprime_le` envoyés par le client
+
+## 5. Valeurs à fournir à l'insertion (pas de DEFAULT dans la base)
+
+| Colonne | Valeur |
+|---|---|
+| `nom` | saisi, après nettoyage |
+| `prenom` | saisi, ou `NULL` si vide |
+| `email` | saisi en minuscules, ou `NULL` si vide |
+| `telephone` | normalisé, ou `NULL` si vide |
+| `adresse` | saisie, ou `NULL` si vide |
+| `cree_par` | id de l'utilisateur connecté (session), `NULL` si aucun |
+| `cree_le` | date et heure actuelles (UTC), format `AAAA-MM-JJ HH:MM:SS` |
+| `supprime_le` | `NULL` |
+
+## 6. Règles de validation (côté serveur obligatoire)
+
+- [ ] Nom : obligatoire, 2 à 100 caractères
+- [ ] Prénom : facultatif, 100 caractères maximum
+- [ ] E-mail : facultatif, format valide, 254 caractères maximum, unique (casse ignorée) ; décider s'il devient obligatoire quand aucun téléphone n'est fourni (recommandé : exiger au moins un des deux)
+- [ ] Téléphone : facultatif, 30 caractères maximum, caractères autorisés (chiffres, espaces, `+`, `-`, parenthèses), normalisé avant stockage
+- [ ] Adresse : facultative, 255 caractères maximum
+- [ ] Ignorer `id`, `cree_par`, `cree_le`, `supprime_le` envoyés par le client
+- [ ] La validation navigateur (`type=email`, `maxlength`) est un confort, jamais la seule
+
+## 7. Pages et affichage
+
+### Liste des clients
+
+- [ ] Colonnes : nom, prénom, e-mail, téléphone, nombre de commandes, date de création, actions
+- [ ] Recherche par nom, prénom, e-mail ou téléphone
+- [ ] Masquer par défaut les clients supprimés (`supprime_le IS NOT NULL`)
+- [ ] État vide : « Aucun client »
+- [ ] Pagination ou limite si la liste devient longue
+- [ ] Ne pas afficher toutes les données personnelles à un rôle non habilité (règle à trancher)
+
+### Fiche client (optionnel)
+
+- [ ] Informations du client + liste de ses commandes (via `commandes.client_id`)
+- [ ] Actions Modifier / Supprimer
+
+### Formulaire
+
+- [ ] Champs : nom, prénom, e-mail, téléphone, adresse, bouton « Enregistrer »
+- [ ] Erreur à côté de chaque champ, avec un texte clair (pas de message technique)
+- [ ] Réafficher les valeurs saisies après une erreur
+- [ ] Désactiver le bouton après le premier clic (éviter le double envoi)
+- [ ] Ne pas signaler une erreur uniquement par la couleur (ajouter un texte)
+
+## 8. Sécurité
+
+- [ ] Routes réservées aux utilisateurs connectés ; suppression réservée aux rôles `gestionnaire` et `administrateur` (règle à trancher), vérifiée côté serveur (pas seulement en masquant les liens)
+- [ ] Jeton anti-CSRF dans chaque formulaire, vérifié au `POST`
+- [ ] Requêtes SQL paramétrées (aucune concaténation de texte saisi)
+- [ ] Échapper les sorties (auto-échappement du moteur de template)
+- [ ] Valider l'id de l'URL comme entier : 404 si inconnu, pas d'erreur 500
+- [ ] Données personnelles : ne collecter que le nécessaire et ne pas les écrire dans les logs
+- [ ] Ne jamais faire confiance au formulaire pour `cree_par`
+- [ ] `PRAGMA foreign_keys = ON` à l'ouverture de la connexion
+
+## 9. Après une action
+
+- [ ] Succès : rediriger vers la liste avec un message (« Client créé », « Client modifié », etc.)
+- [ ] Échec : rester sur le formulaire avec les erreurs et les valeurs saisies
+- [ ] Optionnel : ajouter une ligne dans `journal_actions` (type `creation`, `modification` ou `suppression`, entité `clients`, `entite_id`, `utilisateur_id`, `cree_le`)
+
+## 10. Tests à écrire
+
+- [ ] Création valide : le client existe, `cree_par` = utilisateur de session, `cree_le` rempli, `supprime_le = NULL`
+- [ ] Nom vide : refus
+- [ ] E-mail au format invalide : refus
+- [ ] E-mail en double refusé, même avec une casse différente
+- [ ] Deux clients sans e-mail acceptés (stockage `NULL`, pas `''`)
+- [ ] Champs `cree_par` / `supprime_le` envoyés dans la requête : ignorés
+- [ ] Modification : `cree_par` et `cree_le` inchangés
+- [ ] Suppression logique : le client disparaît de la liste mais ses commandes restent
+- [ ] Restauration : le client réapparaît
+- [ ] Recherche : filtre correctement par nom, e-mail et téléphone
+- [ ] Utilisateur non connecté : redirection ou refus
+- [ ] Rôle non autorisé : accès refusé (403), même s'il connaît l'URL
+- [ ] Jeton CSRF invalide : requête rejetée
+- [ ] Id inexistant ou non numérique : 404, pas d'erreur 500
+
+## 11. Pistes de recherche à citer (3 à 5 lignes + une source chacune)
+
+- [ ] Suppression logique ou physique d'un client ? Pourquoi la colonne `supprime_le` existe-t-elle dans `clients` ?
+- [ ] En SQLite, une colonne `UNIQUE` accepte-t-elle plusieurs `NULL` ? Pourquoi stocker `NULL` plutôt que `''` ?
+- [ ] Comment normaliser un numéro de téléphone ? (E.164, libphonenumber)
+- [ ] Quelles données personnelles collecter au minimum ? (minimisation, RGPD)
+- [ ] Pourquoi vérifier les droits côté serveur et pas seulement cacher le bouton ?
