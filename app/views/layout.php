@@ -64,10 +64,16 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                     <span class="nav-label"><?= app_icon('clients') ?><span>Clients</span></span>
                     <span class="count">à venir</span>
                 </span>
-                <span class="nav-disabled" aria-disabled="true">
+                <a href="<?= app_e($base_url) ?>produits"
+                   class="<?= $pageCourante === 'produits' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'produits' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('products') ?><span>Produits</span></span>
-                    <span class="count">à venir</span>
-                </span>
+                </a>
+                <a href="<?= app_e($base_url) ?>categories"
+                   class="<?= $pageCourante === 'categories' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'categories' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('tag') ?><span>Catégories</span></span>
+                </a>
                 <span class="nav-disabled" aria-disabled="true">
                     <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
                     <span class="count">à venir</span>

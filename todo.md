@@ -47,14 +47,14 @@ traiterInscription(requete) -> reponse             # POST /inscription
 
 ## 3. Ce que doit faire `inscrire` (dans l'ordre)
 
-- [ ] Nettoyer les entrées (supprimer les espaces autour du nom et de l'e-mail, e-mail en minuscules)
-- [ ] Appeler `validerInscription` ; si des erreurs existent, les renvoyer sans rien écrire en base
-- [ ] Vérifier `emailExiste` (l'e-mail doit être unique)
-- [ ] Appeler `hacherMotDePasse`
-- [ ] Récupérer `roleId` avec `trouverIdRole('utilisateur')` : **le rôle ne vient jamais du formulaire**
-- [ ] Récupérer `langueId` avec `trouverIdLangue('fr')`
-- [ ] Appeler `creerUtilisateur`
-- [ ] Renvoyer `Resultat`
+- [x] Nettoyer les entrées (supprimer les espaces autour du nom et de l'e-mail, e-mail en minuscules)
+- [x] Appeler `validerInscription` ; si des erreurs existent, les renvoyer sans rien écrire en base
+- [x] Vérifier `emailExiste` (l'e-mail doit être unique)
+- [x] Appeler `hacherMotDePasse`
+- [x] Récupérer `roleId` avec `trouverIdRole('utilisateur')` : **le rôle ne vient jamais du formulaire**
+- [x] Récupérer `langueId` avec `trouverIdLangue('fr')`
+- [x] Appeler `creerUtilisateur`
+- [x] Renvoyer `Resultat`
 
 ## 4. Valeurs à fournir à l'insertion (pas de DEFAULT dans la base)
 
@@ -72,33 +72,33 @@ traiterInscription(requete) -> reponse             # POST /inscription
 
 ## 5. Règles de validation (côté serveur obligatoire)
 
-- [ ] Nom : obligatoire, longueur maximale à décider
-- [ ] E-mail : obligatoire, format valide, unique
-- [ ] Mot de passe : obligatoire, longueur minimale à décider **et à justifier avec une source citée**
-- [ ] Confirmation : identique au mot de passe
-- [ ] Ignorer tout champ `role` envoyé par le client
-- [ ] Une validation côté navigateur (attributs HTML) est un confort en plus, jamais la seule
+- [x] Nom : obligatoire, longueur maximale à décider
+- [x] E-mail : obligatoire, format valide, unique
+- [x] Mot de passe : obligatoire, longueur minimale à décider **et à justifier avec une source citée**
+- [x] Confirmation : identique au mot de passe
+- [x] Ignorer tout champ `role` envoyé par le client
+- [x] Une validation côté navigateur (attributs HTML) est un confort en plus, jamais la seule
 
 ## 6. Formulaire et affichage (`vue_inscription`)
 
-- [ ] Champs : nom, e-mail, mot de passe, confirmation, bouton « S'inscrire »
-- [ ] Lien « Déjà un compte ? Se connecter »
-- [ ] Afficher chaque erreur à côté de son champ, avec un texte clair (pas de message technique)
-- [ ] Réafficher nom et e-mail après une erreur ; **ne jamais** réafficher les mots de passe
-- [ ] Désactiver le bouton après le premier clic (éviter le double envoi)
-- [ ] Ne pas signaler une erreur uniquement par la couleur (ajouter un texte)
+- [x] Champs : nom, e-mail, mot de passe, confirmation, bouton « S'inscrire »
+- [x] Lien « Déjà un compte ? Se connecter »
+- [x] Afficher chaque erreur à côté de son champ, avec un texte clair (pas de message technique)
+- [x] Réafficher nom et e-mail après une erreur ; **ne jamais** réafficher les mots de passe
+- [x] Désactiver le bouton après le premier clic (éviter le double envoi)
+- [x] Ne pas signaler une erreur uniquement par la couleur (ajouter un texte)
 
 ## 7. Sécurité
 
-- [ ] Hachage avec un algorithme dédié aux mots de passe (bcrypt ou argon2), choix justifié dans la note de recherche
-- [ ] Jeton anti-CSRF dans le formulaire, vérifié au `POST`
-- [ ] Requêtes SQL paramétrées (aucune concaténation de texte saisi)
-- [ ] Ne jamais écrire le mot de passe dans les logs ni dans les messages d'erreur
-- [ ] Activer `PRAGMA foreign_keys = ON` à l'ouverture de la connexion
+- [x] Hachage avec un algorithme dédié aux mots de passe (bcrypt ou argon2), choix justifié dans la note de recherche
+- [x] Jeton anti-CSRF dans le formulaire, vérifié au `POST`
+- [x] Requêtes SQL paramétrées (aucune concaténation de texte saisi)
+- [x] Ne jamais écrire le mot de passe dans les logs ni dans les messages d'erreur
+- [x] Activer `PRAGMA foreign_keys = ON` à l'ouverture de la connexion
 
 ## 8. Après l'inscription
 
-- [ ] Succès : rediriger vers la page de connexion avec le message « Compte créé, vous pouvez vous connecter »
+- [x] Succès : rediriger vers la page de connexion avec le message « Compte créé, vous pouvez vous connecter »
 - [ ] Optionnel : ajouter une ligne dans `journal_actions` (type `creation`, entité `utilisateurs`)
 - [ ] Optionnel (niveau 3) : envoyer un e-mail de vérification et remplir `email_verifie_le`
 
@@ -115,10 +115,10 @@ traiterInscription(requete) -> reponse             # POST /inscription
 
 ## 10. Pistes de recherche à citer (3 à 5 lignes + une source chacune)
 
-- [ ] Comment stocker un mot de passe en sécurité ?
-- [ ] Où valider les données ? Comment éviter le double envoi ?
-- [ ] Longueur minimale d'un mot de passe : quelle valeur recommandée ?
-- [ ] Un message « e-mail déjà utilisé » révèle-t-il trop d'information ? Point à trancher et à justifier
+- [x] Comment stocker un mot de passe en sécurité ?
+- [x] Où valider les données ? Comment éviter le double envoi ?
+- [x] Longueur minimale d'un mot de passe : quelle valeur recommandée ?
+- [x] Un message « e-mail déjà utilisé » révèle-t-il trop d'information ? Point à trancher et à justifier
 
 ---
 ---
@@ -220,21 +220,21 @@ supprimer(id, requete) -> reponse
 
 ## 3. Ce que doit faire `creerProduit` (dans l'ordre)
 
-- [ ] Nettoyer les entrées : `trim` sur nom, référence et description, référence en majuscules, prix « 1 500,50 » converti en `1500.50`, stock et seuil convertis en entiers
-- [ ] Appeler `validerProduit` ; si des erreurs existent, les renvoyer sans rien écrire en base
-- [ ] Vérifier que la catégorie existe avec `trouverCategorie`
-- [ ] Vérifier `referenceExiste` (la référence doit être unique)
-- [ ] Appeler `creerProduit` avec `supprime_le = NULL`
-- [ ] Renvoyer `Resultat` avec l'id créé
+- [x] Nettoyer les entrées : `trim` sur nom, référence et description, référence en majuscules, prix « 1 500,50 » converti en `1500.50`, stock et seuil convertis en entiers
+- [x] Appeler `validerProduit` ; si des erreurs existent, les renvoyer sans rien écrire en base
+- [x] Vérifier que la catégorie existe avec `trouverCategorie`
+- [x] Vérifier `referenceExiste` (la référence doit être unique)
+- [x] Appeler `creerProduit` avec `supprime_le = NULL`
+- [x] Renvoyer `Resultat` avec l'id créé
 
 ## 4. Règles des services catégorie et des modifications
 
-- [ ] `modifierProduit` : mêmes contrôles que la création, en excluant le produit courant du test d'unicité de la référence ; refuser un produit inconnu ou supprimé
-- [ ] `supprimerProduit` : suppression logique (`supprime_le = date et heure UTC`), **jamais** `DELETE`, car `lignes_commande.produit_id` référence la ligne
+- [x] `modifierProduit` : mêmes contrôles que la création, en excluant le produit courant du test d'unicité de la référence ; refuser un produit inconnu ou supprimé
+- [x] `supprimerProduit` : suppression logique (`supprime_le = date et heure UTC`), **jamais** `DELETE`, car `lignes_commande.produit_id` référence la ligne
 - [ ] `restaurerProduit` (optionnel) : remettre `supprime_le = NULL`
-- [ ] `creerCategorie` / `modifierCategorie` : vérifier l'unicité du nom (voir la casse au point 6)
-- [ ] `supprimerCategorie` : refuser si `compterProduits(id) > 0`, même si les produits sont supprimés logiquement (leur ligne existe encore) ; proposer de déplacer ou supprimer les produits d'abord
-- [ ] N'accepter que les champs prévus : ignorer `id`, `supprime_le` ou tout autre champ envoyé par le client
+- [x] `creerCategorie` / `modifierCategorie` : vérifier l'unicité du nom (voir la casse au point 6)
+- [x] `supprimerCategorie` : refuser si `compterProduits(id) > 0`, même si les produits sont supprimés logiquement (leur ligne existe encore) ; proposer de déplacer ou supprimer les produits d'abord
+- [x] N'accepter que les champs prévus : ignorer `id`, `supprime_le` ou tout autre champ envoyé par le client
 
 ## 5. Valeurs à fournir à l'insertion (pas de DEFAULT dans la base)
 
@@ -260,55 +260,55 @@ supprimer(id, requete) -> reponse
 
 ## 6. Règles de validation (côté serveur obligatoire)
 
-- [ ] Nom de catégorie : obligatoire, 2 à 100 caractères, unique **sans tenir compte de la casse** (SQLite est sensible à la casse par défaut : comparer avec `LOWER()` ou `COLLATE NOCASE`)
-- [ ] Description de catégorie : facultative, 255 caractères maximum
-- [ ] Référence produit : obligatoire, 2 à 50 caractères, unique, format décidé (ex. lettres majuscules, chiffres et tirets), normalisée en majuscules
-- [ ] Nom de produit : obligatoire, 2 à 150 caractères
-- [ ] Catégorie : obligatoire et doit exister
-- [ ] Prix : obligatoire, nombre > 0, deux décimales maximum, borne haute à décider ; refuser le texte, `NaN`, l'infini et les valeurs négatives
-- [ ] Stock : obligatoire, entier >= 0
-- [ ] Seuil d'alerte : obligatoire, entier >= 0 ; avertir (sans bloquer) si `seuil_alerte > stock`
-- [ ] Ignorer tout champ `id`, `supprime_le` ou date envoyé par le client
-- [ ] La validation navigateur (`required`, `min`, `type=number`) est un confort, jamais la seule
+- [x] Nom de catégorie : obligatoire, 2 à 100 caractères, unique **sans tenir compte de la casse** (SQLite est sensible à la casse par défaut : comparer avec `LOWER()` ou `COLLATE NOCASE`)
+- [x] Description de catégorie : facultative, 255 caractères maximum
+- [x] Référence produit : obligatoire, 2 à 50 caractères, unique, format décidé (ex. lettres majuscules, chiffres et tirets), normalisée en majuscules
+- [x] Nom de produit : obligatoire, 2 à 150 caractères
+- [x] Catégorie : obligatoire et doit exister
+- [x] Prix : obligatoire, nombre > 0, deux décimales maximum, borne haute à décider ; refuser le texte, `NaN`, l'infini et les valeurs négatives
+- [x] Stock : obligatoire, entier >= 0
+- [x] Seuil d'alerte : obligatoire, entier >= 0 ; avertir (sans bloquer) si `seuil_alerte > stock`
+- [x] Ignorer tout champ `id`, `supprime_le` ou date envoyé par le client
+- [x] La validation navigateur (`required`, `min`, `type=number`) est un confort, jamais la seule
 
 ## 7. Pages et affichage
 
 ### Liste des catégories
 
-- [ ] Colonnes : nom, description, nombre de produits, actions Modifier / Supprimer
-- [ ] Confirmation avant suppression ; message clair si la suppression est refusée
-- [ ] État vide : « Aucune catégorie »
+- [x] Colonnes : nom, description, nombre de produits, actions Modifier / Supprimer
+- [x] Confirmation avant suppression ; message clair si la suppression est refusée
+- [x] État vide : « Aucune catégorie »
 
 ### Liste des produits
 
-- [ ] Colonnes : référence, nom, catégorie, prix, stock, seuil, état (OK / en alerte)
-- [ ] Recherche par nom ou référence, filtre par catégorie, filtre « en alerte » (`stock <= seuil_alerte`)
-- [ ] Masquer par défaut les produits supprimés (`supprime_le IS NOT NULL`)
-- [ ] Prix formaté lisiblement (ex. « 1 500 Ar »), sans perdre la valeur exacte en base
-- [ ] Pagination ou limite si la liste devient longue
+- [x] Colonnes : référence, nom, catégorie, prix, stock, seuil, état (OK / en alerte)
+- [x] Recherche par nom ou référence, filtre par catégorie, filtre « en alerte » (`stock <= seuil_alerte`)
+- [x] Masquer par défaut les produits supprimés (`supprime_le IS NOT NULL`)
+- [x] Prix formaté lisiblement (ex. « 1 500 Ar »), sans perdre la valeur exacte en base
+- [x] Pagination ou limite si la liste devient longue
 
 ### Formulaires
 
-- [ ] Champs avec label, erreur à côté du champ, texte compréhensible (pas de message technique)
-- [ ] Réafficher les valeurs saisies après une erreur et conserver la catégorie sélectionnée
-- [ ] Désactiver le bouton après le premier clic (éviter le double envoi)
-- [ ] Ne pas signaler une erreur uniquement par la couleur (ajouter un texte)
+- [x] Champs avec label, erreur à côté du champ, texte compréhensible (pas de message technique)
+- [x] Réafficher les valeurs saisies après une erreur et conserver la catégorie sélectionnée
+- [x] Désactiver le bouton après le premier clic (éviter le double envoi)
+- [x] Ne pas signaler une erreur uniquement par la couleur (ajouter un texte)
 
 ## 8. Sécurité
 
-- [ ] Création, modification et suppression réservées aux rôles `gestionnaire` et `administrateur`, vérifiées côté serveur (pas seulement en masquant les liens)
-- [ ] Jeton anti-CSRF dans chaque formulaire, vérifié au `POST`
-- [ ] Requêtes SQL paramétrées (aucune concaténation de texte saisi)
-- [ ] Échapper les sorties (auto-échappement du moteur de template)
-- [ ] Convertir prix en nombre décimal et stock/seuil en entiers ; refuser `NaN`, l'infini et les débordements
-- [ ] Interdire la suppression physique d'un produit référencé par une commande
-- [ ] Vérifier que `categorie_id` correspond à une catégorie existante (ne jamais faire confiance au formulaire)
-- [ ] `PRAGMA foreign_keys = ON` à l'ouverture de la connexion
+- [x] Création, modification et suppression réservées aux rôles `gestionnaire` et `administrateur`, vérifiées côté serveur (pas seulement en masquant les liens)
+- [x] Jeton anti-CSRF dans chaque formulaire, vérifié au `POST`
+- [x] Requêtes SQL paramétrées (aucune concaténation de texte saisi)
+- [x] Échapper les sorties (auto-échappement du moteur de template)
+- [x] Convertir prix en nombre décimal et stock/seuil en entiers ; refuser `NaN`, l'infini et les débordements
+- [x] Interdire la suppression physique d'un produit référencé par une commande
+- [x] Vérifier que `categorie_id` correspond à une catégorie existante (ne jamais faire confiance au formulaire)
+- [x] `PRAGMA foreign_keys = ON` à l'ouverture de la connexion
 
 ## 9. Après une action
 
-- [ ] Succès : rediriger vers la liste avec un message (« Produit créé », « Catégorie modifiée », etc.)
-- [ ] Échec : rester sur le formulaire avec les erreurs et les valeurs saisies
+- [x] Succès : rediriger vers la liste avec un message (« Produit créé », « Catégorie modifiée », etc.)
+- [x] Échec : rester sur le formulaire avec les erreurs et les valeurs saisies
 - [ ] Optionnel : ajouter une ligne dans `journal_actions` (type `creation`, `modification` ou `suppression`, entité `produits` ou `categories`, `entite_id`, `utilisateur_id`, `cree_le`)
 
 ## 10. Tests à écrire

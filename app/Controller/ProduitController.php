@@ -9,6 +9,7 @@ use App\Repository\ProduitRepository;
 use App\Service\ProduitService;
 use App\Utils\CsrfToken;
 use App\Utils\Messages;
+use App\Utils\ReferenceProduit;
 use flight\Engine;
 use flight\Session;
 
@@ -115,23 +116,15 @@ final class ProduitController
             return;
         }
 
-        $this->app->render('produits/formulaire', [
-            'page' => 'produits',
-            'mode' => 'creation',
-            'produit_id' => null,
-            'categories' => $this->categories->listerCategories(),
-            'erreurs' => [],
-            'valeurs' => [
-                'reference' => '',
-                'nom' => '',
-                'description' => '',
-                'categorie_id' => '',
-                'prix_unitaire' => '',
-                'stock' => '0',
-                'seuil_alerte' => '5',
-            ],
-            'csrf_token' => $this->csrf->token($this->session),
-        ]);
+        $this->rendreFormulaireCreation([
+            'reference' => '',
+            'nom' => '',
+            'description' => '',
+            'categorie_id' => '',
+            'prix_unitaire' => '',
+            'stock' => '0',
+            'seuil_alerte' => '5',
+        ], []);
     }
 
     public function creer(): void
@@ -156,15 +149,7 @@ final class ProduitController
             return;
         }
 
-        $this->app->render('produits/formulaire', [
-            'page' => 'produits',
-            'mode' => 'creation',
-            'produit_id' => null,
-            'categories' => $this->categories->listerCategories(),
-            'erreurs' => $resultat['erreurs'],
-            'valeurs' => $this->extraireValeurs($donnees),
-            'csrf_token' => $this->csrf->token($this->session),
-        ]);
+        $this->rendreFormulaireCreation($this->extraireValeurs($donnees), $resultat['erreurs']);
     }
 
     /**
@@ -267,6 +252,46 @@ final class ProduitController
         $this->service->supprimerProduit($produitId);
         $this->session->set('flash_success', Messages::PRODUIT_SUPPRIME);
         $this->app->redirect('/produits');
+    }
+
+    /**
+     * @param array<string, string> $valeurs
+     * @param array<string, string> $erreurs
+     */
+    private function rendreFormulaireCreation(array $valeurs, array $erreurs): void
+    {
+        $categories = $this->categories->listerCategories();
+
+        $this->app->render('produits/formulaire', [
+            'page' => 'produits',
+            'mode' => 'creation',
+            'produit_id' => null,
+            'categories' => $categories,
+            'references_auto' => $this->referencesAutomatiques($categories),
+            'erreurs' => $erreurs,
+            'valeurs' => $valeurs,
+            'csrf_token' => $this->csrf->token($this->session),
+        ]);
+    }
+
+    /**
+     * Next available reference per category, e.g. category "Écriture" -> "ECR-004".
+     *
+     * @param list<array{id: int, nom: string, description: string|null, nb_produits: int}> $categories
+     * @return array<int, string>
+     */
+    private function referencesAutomatiques(array $categories): array
+    {
+        $references = [];
+        foreach ($categories as $categorie) {
+            $prefixe = ReferenceProduit::prefixe($categorie['nom']);
+            $references[$categorie['id']] = ReferenceProduit::prochaineReference(
+                $prefixe,
+                $this->produits->listerReferencesAvecPrefixe($prefixe)
+            );
+        }
+
+        return $references;
     }
 
     private function exigerConnecte(): bool
