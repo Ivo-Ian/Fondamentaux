@@ -36,6 +36,7 @@ class PostController
 
         $this->app->render('posts/index', [
             'posts' => $posts,
+            'page' => 'posts',
         ]);
     }
 
@@ -54,6 +55,7 @@ class PostController
 
         $this->app->render('posts/show', [
             'post' => $post,
+            'page' => 'posts',
         ]);
     }
 

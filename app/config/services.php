@@ -23,8 +23,6 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -64,34 +62,13 @@ if (DatabaseFactory::isEnabled($config)) {
 }
 
 // ---------------------------------------------------------------------------
-// Twig
+// Views (PHP natif via flight\template\View)
 // ---------------------------------------------------------------------------
-$viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
-$twigCache = $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig';
-if (!is_dir($twigCache)) {
-    mkdir($twigCache, 0775, true);
-}
-
-$loader = new FilesystemLoader($viewsPath);
-$twig = new Environment($loader, [
-    'cache' => $config->isDebug() ? false : $twigCache,
-    'debug' => $config->isDebug(),
-    'auto_reload' => $config->isDebug(),
-]);
-
-$twig->addGlobal('csp_nonce', $nonce);
-$twig->addGlobal('app_env', $config->env());
-// Always trailing slash so {{ base_url }}posts joins correctly under subpaths
-$twig->addGlobal('base_url', $config->baseUrl());
-
-// Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-    $app->response()->write($twig->render($template, $data));
-});
+$view = $app->view();
+$view->set('csp_nonce', $nonce);
+$view->set('app_env', $config->env());
+// Always trailing slash so $base_url . 'posts' joins correctly under subpaths
+$view->set('base_url', $config->baseUrl());
 
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
@@ -113,9 +90,9 @@ $session = new Session($sessionOptions);
 // Auth state for the layout (header menu / logout form). Controllers pass
 // their own csrf_token when they render a form.
 $utilisateurConnecte = $session->get('utilisateur');
-$twig->addGlobal('utilisateur_connecte', $utilisateurConnecte);
+$view->set('utilisateur_connecte', $utilisateurConnecte);
 if (is_array($utilisateurConnecte)) {
-    $twig->addGlobal('csrf_token', (new CsrfToken())->token($session));
+    $view->set('csrf_token', (new CsrfToken())->token($session));
 }
 
 // ---------------------------------------------------------------------------
@@ -127,7 +104,6 @@ $container = new Dice();
 $substitutions = [
     Engine::class => $app,
     Config::class => $config,
-    Environment::class => $twig,
     Session::class => $session,
 ];
 
@@ -141,7 +117,6 @@ $container = $container->addRule('*', [
 
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
-$container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);

@@ -32,6 +32,12 @@ CREATE TABLE roles (
     libelle TEXT NOT NULL UNIQUE
 );
 
+CREATE TABLE langues (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    code    TEXT NOT NULL UNIQUE,                -- ex. 'fr'
+    libelle TEXT NOT NULL                       -- ex. 'Français'
+);
+
 CREATE TABLE statuts_commande (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE
@@ -51,6 +57,7 @@ CREATE TABLE utilisateurs (
     email             TEXT    NOT NULL UNIQUE,
     mot_de_passe_hash TEXT    NOT NULL,
     role_id           INTEGER NOT NULL,
+    langue_id         INTEGER NOT NULL,
     notifications     INTEGER NOT NULL,          -- 1 = oui, 0 = non
     est_actif         INTEGER NOT NULL,          -- 1 = oui, 0 = non
     email_verifie_le  TEXT,
@@ -182,6 +189,35 @@ GROUP BY p.id, p.nom;
 -- =====================================================================
 INSERT INTO roles (libelle) VALUES
 ('utilisateur'), ('gestionnaire'), ('administrateur');
+
+INSERT INTO langues (code, libelle) VALUES
+('fr', 'Français'), ('en', 'English');
+
+-- Comptes de démonstration (mot de passe : Passw0rd!)
+INSERT INTO utilisateurs
+    (nom, email, mot_de_passe_hash, role_id, langue_id,
+     notifications, est_actif, email_verifie_le, tentatives_echec, bloque_jusqua, cree_le)
+VALUES
+    ('Administrateur', 'admin@papeterie.test',
+     '$2y$12$dbN96Gjb7nODSNCuxRjSlOqjflr0Gq8nm7xkNZbxCFzPMfJiNxFOa',
+     (SELECT id FROM roles WHERE libelle = 'administrateur'),
+     (SELECT id FROM langues WHERE code = 'fr'),
+     1, 1, NULL, 0, NULL, '2026-01-01 00:00:00'),
+    ('Gestionnaire', 'gestion@papeterie.test',
+     '$2y$12$dbN96Gjb7nODSNCuxRjSlOqjflr0Gq8nm7xkNZbxCFzPMfJiNxFOa',
+     (SELECT id FROM roles WHERE libelle = 'gestionnaire'),
+     (SELECT id FROM langues WHERE code = 'fr'),
+     1, 1, NULL, 0, NULL, '2026-01-01 00:00:00'),
+    ('Lala', 'lala@papeterie.test',
+     '$2y$12$dbN96Gjb7nODSNCuxRjSlOqjflr0Gq8nm7xkNZbxCFzPMfJiNxFOa',
+     (SELECT id FROM roles WHERE libelle = 'utilisateur'),
+     (SELECT id FROM langues WHERE code = 'fr'),
+     1, 1, NULL, 0, NULL, '2026-01-01 00:00:00'),
+    ('Toky', 'toky@papeterie.test',
+     '$2y$12$dbN96Gjb7nODSNCuxRjSlOqjflr0Gq8nm7xkNZbxCFzPMfJiNxFOa',
+     (SELECT id FROM roles WHERE libelle = 'utilisateur'),
+     (SELECT id FROM langues WHERE code = 'fr'),
+     1, 1, NULL, 0, NULL, '2026-01-01 00:00:00');
 
 INSERT INTO statuts_commande (libelle) VALUES
 ('en_attente'), ('payee'), ('livree'), ('annulee');
