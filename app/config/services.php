@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -15,6 +15,7 @@
  */
 
 use App\Utils\Config;
+use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
 use flight\database\SimplePdo;
@@ -108,6 +109,14 @@ if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
 $session = new Session($sessionOptions);
+
+// Auth state for the layout (header menu / logout form). Controllers pass
+// their own csrf_token when they render a form.
+$utilisateurConnecte = $session->get('utilisateur');
+$twig->addGlobal('utilisateur_connecte', $utilisateurConnecte);
+if (is_array($utilisateurConnecte)) {
+    $twig->addGlobal('csrf_token', (new CsrfToken())->token($session));
+}
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
