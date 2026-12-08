@@ -60,10 +60,11 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                    <?= $pageCourante === 'posts' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('posts') ?><span>Posts</span></span>
                 </a>
-                <span class="nav-disabled" aria-disabled="true">
+                <a href="<?= app_e($base_url) ?>clients"
+                   class="<?= $pageCourante === 'clients' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'clients' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('clients') ?><span>Clients</span></span>
-                    <span class="count">à venir</span>
-                </span>
+                </a>
                 <a href="<?= app_e($base_url) ?>produits"
                    class="<?= $pageCourante === 'produits' ? 'is-active' : '' ?>"
                    <?= $pageCourante === 'produits' ? 'aria-current="page"' : '' ?>>

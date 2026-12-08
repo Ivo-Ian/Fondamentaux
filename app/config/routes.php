@@ -42,6 +42,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/categories/@id:[0-9]+/supprimer', [CategorieController::class, 'supprimer']);
 
         $router->get('/clients', [ClientController::class, 'lister']);
+        $router->get('/clients/@id:[0-9]+', [ClientController::class, 'afficherDetail']);
         $router->get('/clients/creer', [ClientController::class, 'afficherFormulaireCreation']);
         $router->post('/clients/creer', [ClientController::class, 'creer']);
         $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'afficherFormulaireModification']);

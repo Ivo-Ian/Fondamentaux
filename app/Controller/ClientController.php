@@ -48,14 +48,27 @@ final class ClientController
         ]);
     }
 
-    public function afficherFormulaireCreation(): void
+    public function afficherDetail($id): void
     {
         if (!$this->exigerConnecte()) {
             return;
         }
-        $this->app->render('clients/formulaire', [
+        $client = $this->depot->trouverClient((int) $id);
+        if ($client === null) {
+            $this->app->halt(404, Messages::CLIENT_INTROUVABLE);
+            return;
+        }
+        $this->app->render('clients/detail', [
             'page' => 'clients',
-            'mode' => 'creation',
+            'client' => $client,
+            'nb_commandes' => $this->depot->compterCommandes((int) $id),
+            'csrf_token' => $this->csrf->token($this->session),
+        ]);
+    }
+
+    public function afficherFormulaireCreation(): void
+    {
+        if (!$this->exigerConnecte()) {
             'client_id' => null,
             'erreurs' => [],
             'valeurs' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => '', 'adresse' => ''],
