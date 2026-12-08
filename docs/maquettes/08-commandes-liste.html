@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commandes · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a class="is-active" aria-current="page" href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Suivi</p>
+                <a href="12-journal-corbeille.html">Journal</a>
+                <a href="12-journal-corbeille.html#corbeille">Corbeille <span class="count">3</span></a>
+                <p class="nav-section">Compte</p>
+                <a href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">HG</span>
+                <span class="sidebar-user-info">
+                    <strong>Hery Gestion</strong>
+                    <small>Gestionnaire</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <span class="current">Commandes</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Gestionnaire</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">HG</span>
+                        <span>Hery Gestion</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">Ventes</p>
+                        <h1>Commandes</h1>
+                        <p class="page-sub">10 commandes enregistrées · 2 en attente de traitement.</p>
+                    </div>
+                    <div class="page-actions">
+                        <a class="btn btn-secondary" href="12-journal-corbeille.html#corbeille">Corbeille</a>
+                        <a class="btn btn-primary" href="09-commande-nouvelle.html">+ Nouvelle commande</a>
+                    </div>
+                </div>
+
+                <section class="card">
+                    <div class="toolbar">
+                        <div class="search">
+                            <label class="sr-only" for="q">Rechercher une commande</label>
+                            <input id="q" type="search" placeholder="Rechercher un n° ou un client…">
+                        </div>
+                        <input class="input" type="date" value="2026-11-01" aria-label="Date de début">
+                        <span class="muted small">au</span>
+                        <input class="input" type="date" value="2026-12-07" aria-label="Date de fin">
+                        <select class="select" aria-label="Filtrer par employé">
+                            <option>Tous les employés</option>
+                            <option>Lala Caisse</option>
+                            <option>Toky Caisse</option>
+                            <option>Hery Gestion</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar" style="border-top: 0; border-radius: 0; background: var(--surface);">
+                        <div class="chips">
+                            <a class="chip is-active" href="08-commandes-liste.html">Toutes <span class="chip-count">10</span></a>
+                            <a class="chip" href="08-commandes-liste.html">En attente <span class="chip-count">2</span></a>
+                            <a class="chip" href="08-commandes-liste.html">Payées <span class="chip-count">3</span></a>
+                            <a class="chip" href="08-commandes-liste.html">Livrées <span class="chip-count">4</span></a>
+                            <a class="chip" href="08-commandes-liste.html">Annulées <span class="chip-count">1</span></a>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>Employé</th>
+                                    <th>Statut</th>
+                                    <th class="num">Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono">CMD-2026-010</td>
+                                    <td>05/12/2026</td>
+                                    <td>Rabe Njaka</td>
+                                    <td>Toky Caisse</td>
+                                    <td><span class="badge badge-warning">En attente</span></td>
+                                    <td class="num">1 500 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-009</td>
+                                    <td>03/12/2026</td>
+                                    <td>École Les Lémuriens</td>
+                                    <td>Hery Gestion</td>
+                                    <td><span class="badge badge-info">Payée</span></td>
+                                    <td class="num">84 500 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-008</td>
+                                    <td>01/12/2026</td>
+                                    <td>Razafy Tiana</td>
+                                    <td>Lala Caisse</td>
+                                    <td><span class="badge badge-success">Livrée</span></td>
+                                    <td class="num">5 400 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-007</td>
+                                    <td>25/11/2026</td>
+                                    <td>Ratsimba Volana</td>
+                                    <td>Toky Caisse</td>
+                                    <td><span class="badge badge-warning">En attente</span></td>
+                                    <td class="num">13 700 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-006</td>
+                                    <td>20/11/2026</td>
+                                    <td>Rakoto Andry</td>
+                                    <td>Lala Caisse</td>
+                                    <td><span class="badge badge-info">Payée</span></td>
+                                    <td class="num">3 300 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-005</td>
+                                    <td>15/11/2026</td>
+                                    <td>Cabinet Soa</td>
+                                    <td>Hery Gestion</td>
+                                    <td><span class="badge badge-success">Livrée</span></td>
+                                    <td class="num">98 500 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-total">
+                                    <td colspan="5">Total de la page</td>
+                                    <td class="num">206 900 Ar</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <span>1–6 sur 10 commandes</span>
+                        <div class="pages">
+                            <span class="is-disabled">←</span>
+                            <a class="is-active" href="#" aria-current="page">1</a>
+                            <a href="#">2</a>
+                            <a href="#">→</a>
+                        </div>
+                    </div>
+                </section>
+
+                <p class="small muted" style="margin-top: 12px;">Les totaux proviennent de <span class="mono">vue_totaux_commandes</span> : liste, détail et tableau de bord affichent la même valeur.</p>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

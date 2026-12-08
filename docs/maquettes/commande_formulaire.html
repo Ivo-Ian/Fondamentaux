@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Nouvelle commande — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html">Tableau de bord</a>
+      <a href="clients.html">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html" class="actif">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Utilisateur<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h2>Nouvelle commande</h2><a href="commandes.html">← Retour à la liste</a></div>
+
+    <div class="card">
+      <form class="form-grid">
+        <div><label>Client *</label>
+          <select><option>Rakoto Lala</option><option>Rabe Andry</option><option>Razafindrakoto Toky</option></select></div>
+        <div><label>Date</label><input type="date" value="2026-12-07"></div>
+        <div class="pleine"><label>Note</label><input type="text" placeholder="Remarque éventuelle…"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Lignes de commande</h3>
+      <table>
+        <tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th><th></th></tr>
+        <tr>
+          <td><select><option>Stylo bille bleu (boîte de 50)</option><option>Cahier 96 pages</option><option>Papier A4 80g</option></select></td>
+          <td><input type="number" value="10" style="width:80px;"></td>
+          <td>2 000 Ar</td><td>20 000 Ar</td><td><a href="#">✕</a></td>
+        </tr>
+        <tr>
+          <td><select><option>Cahier 96 pages grands carreaux</option></select></td>
+          <td><input type="number" value="5" style="width:80px;"></td>
+          <td>5 000 Ar</td><td>25 000 Ar</td><td><a href="#">✕</a></td>
+        </tr>
+        <tr><td colspan="3" style="text-align:right;font-weight:bold;">Total commande</td><td>45 000 Ar</td><td></td></tr>
+      </table>
+      <div style="margin-top:15px;">
+        <a class="btn btn-secondaire btn-petit" href="#">+ Ajouter une ligne</a>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <a class="btn btn-secondaire" href="commandes.html">Annuler</a>
+      <button class="btn btn-primaire">Enregistrer la commande</button>
+    </div>
+  </main>
+</div>
+</body>
+</html>

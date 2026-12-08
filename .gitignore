@@ -6,6 +6,7 @@
 /app/config/config.php
 /.env
 /database.sqlite
+/papeterie.sqlite
 /app/cache/*
 !/app/cache/.gitkeep
 /app/log/*
@@ -14,3 +15,6 @@
 /phpunit.xml
 /coverage/
 /clover.xml
+/tests
+/tests
+/tests

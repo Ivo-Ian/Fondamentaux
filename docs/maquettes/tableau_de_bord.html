@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Tableau de bord — Papeterie</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Papeterie</h1>
+    <nav>
+      <a href="tableau_de_bord.html" class="actif">Tableau de bord</a>
+      <a href="clients.html">Clients</a>
+      <a href="produits.html">Produits</a>
+      <a href="categories.html">Catégories</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="utilisateurs.html">Utilisateurs</a>
+      <a href="journal.html">Journal des actions</a>
+      <a href="corbeille.html">Corbeille</a>
+      <a href="profil.html">Profil</a>
+    </nav>
+    <div class="user">Connecté : Gestionnaire<br><a href="connexion.html" style="color:#85c1e9;">Déconnexion</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h2>Tableau de bord</h2><span style="color:#7f8c8d;">Décembre 2026</span></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="valeur">12 450 000 Ar</div><div class="label">Chiffre d'affaires</div></div>
+      <div class="kpi"><div class="valeur">38</div><div class="label">Commandes</div></div>
+      <div class="kpi"><div class="valeur">24</div><div class="label">Clients actifs</div></div>
+      <div class="kpi"><div class="valeur">3</div><div class="label">Alertes stock</div></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Ventes par mois</h3>
+      <div class="graphique">
+        <div style="height:40%"></div><div style="height:55%"></div><div style="height:35%"></div>
+        <div style="height:70%"></div><div style="height:60%"></div><div style="height:85%"></div>
+        <div style="height:75%"></div><div style="height:90%"></div><div style="height:65%"></div>
+        <div style="height:80%"></div><div style="height:95%"></div><div style="height:100%"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Top produits (vue_top_produits)</h3>
+      <table>
+        <tr><th>Produit</th><th>Quantité vendue</th><th>Chiffre d'affaires</th></tr>
+        <tr><td>Stylo bille bleu (boîte de 50)</td><td>120</td><td>240 000 Ar</td></tr>
+        <tr><td>Cahier 96 pages grands carreaux</td><td>85</td><td>425 000 Ar</td></tr>
+        <tr><td>Papier A4 80g (ramette)</td><td>60</td><td>180 000 Ar</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Alertes stock (stock ≤ seuil_alerte)</h3>
+      <table>
+        <tr><th>Produit</th><th>Stock</th><th>Seuil</th></tr>
+        <tr><td>Encre cartouche noire</td><td>4</td><td>10</td></tr>
+        <tr><td>Agrafeuse</td><td>2</td><td>5</td></tr>
+        <tr><td>Marqueur permanent</td><td>8</td><td>15</td></tr>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

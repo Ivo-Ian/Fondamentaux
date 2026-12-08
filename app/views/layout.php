@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/_helpers.php';
+
+/** @var string $base_url */
+/** @var string|null $title */
+/** @var string|null $head */
+/** @var string|null $page */
+/** @var array<string, mixed>|null $utilisateur_connecte */
+/** @var string|null $csrf_token */
+/** @var string|null $breadcrumb */
+/** @var string|null $body */
+/** @var string|null $scripts */
+
+$pageCourante = isset($page) && is_string($page) ? $page : '';
+$titrePage = isset($title) && is_string($title) && $title !== '' ? $title : 'Papeterie';
+$utilisateurConnecte = isset($utilisateur_connecte) && is_array($utilisateur_connecte)
+    ? $utilisateur_connecte
+    : null;
+$nomUtilisateur = $utilisateurConnecte !== null && isset($utilisateurConnecte['nom']) && is_string($utilisateurConnecte['nom'])
+    ? $utilisateurConnecte['nom']
+    : '';
+$roleUtilisateur = $utilisateurConnecte !== null && isset($utilisateurConnecte['role']) && is_string($utilisateurConnecte['role'])
+    ? $utilisateurConnecte['role']
+    : '';
+$initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= app_e($titrePage) ?></title>
+    <link rel="stylesheet" href="<?= app_e($base_url) ?>assets/maquettes.css">
+    <link rel="stylesheet" href="<?= app_e($base_url) ?>assets/app.css">
+    <?= $head ?? '' ?>
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="<?= app_e($base_url) ?>">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="<?= app_e($base_url) ?>"
+                   class="<?= $pageCourante === 'accueil' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'accueil' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('dashboard') ?><span>Tableau de bord</span></span>
+                </a>
+
+                <p class="nav-section">Gestion</p>
+                <a href="<?= app_e($base_url) ?>posts"
+                   class="<?= $pageCourante === 'posts' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'posts' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('posts') ?><span>Posts</span></span>
+                </a>
+                <span class="nav-disabled" aria-disabled="true">
+                    <span class="nav-label"><?= app_icon('clients') ?><span>Clients</span></span>
+                    <span class="count">à venir</span>
+                </span>
+                <span class="nav-disabled" aria-disabled="true">
+                    <span class="nav-label"><?= app_icon('products') ?><span>Produits</span></span>
+                    <span class="count">à venir</span>
+                </span>
+                <span class="nav-disabled" aria-disabled="true">
+                    <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
+                    <span class="count">à venir</span>
+                </span>
+            </nav>
+
+            <div class="sidebar-user">
+                <?php if ($utilisateurConnecte !== null) : ?>
+                    <span class="avatar"><?= app_e($initiales) ?></span>
+                    <span class="sidebar-user-info">
+                        <strong><?= app_e($nomUtilisateur) ?></strong>
+                        <small><?= app_e($roleUtilisateur) ?></small>
+                    </span>
+                    <form class="logout-form" method="post" action="<?= app_e($base_url) ?>deconnexion">
+                        <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token ?? '') ?>">
+                        <button type="submit" class="logout">
+                            <?= app_icon('logout', 14) ?>
+                            <span>Quitter</span>
+                        </button>
+                    </form>
+                <?php else : ?>
+                    <a class="logout" href="<?= app_e($base_url) ?>connexion">
+                        <?= app_icon('login', 14) ?>
+                        <span>Se connecter</span>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <?php if (isset($breadcrumb) && is_string($breadcrumb) && $breadcrumb !== '') : ?>
+                        <?= $breadcrumb ?>
+                    <?php else : ?>
+                        <a href="<?= app_e($base_url) ?>" class="breadcrumb-home">
+                            <?= app_icon('home', 14) ?>
+                            <span>Accueil</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <div class="topbar-actions">
+                    <?php if ($utilisateurConnecte !== null) : ?>
+                        <span class="badge badge-role badge-plain"><?= app_e($roleUtilisateur) ?></span>
+                        <div class="topbar-user">
+                            <span class="avatar avatar-sm"><?= app_e($initiales) ?></span>
+                            <span><?= app_e($nomUtilisateur) ?></span>
+                        </div>
+                    <?php else : ?>
+                        <a class="btn btn-secondary btn-sm" href="<?= app_e($base_url) ?>connexion">
+                            <?= app_icon('login', 15) ?>
+                            <span>Connexion</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <?= $body ?? '' ?>
+            </main>
+        </div>
+    </div>
+    <?= $scripts ?? '' ?>
+</body>
+</html>

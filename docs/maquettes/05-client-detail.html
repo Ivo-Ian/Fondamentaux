@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rakoto Andry · Clients · Papeterie</title>
+    <link rel="stylesheet" href="assets/maquettes.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">Papeterie<small>Gestion</small></span>
+            </a>
+            <nav class="nav" aria-label="Navigation principale">
+                <p class="nav-section">Pilotage</p>
+                <a href="03-tableau-de-bord.html">Tableau de bord</a>
+                <p class="nav-section">Gestion</p>
+                <a class="is-active" aria-current="page" href="04-clients-liste.html">Clients <span class="count">8</span></a>
+                <a href="07-produits-liste.html">Produits <span class="count">14</span></a>
+                <a href="08-commandes-liste.html">Commandes <span class="count">10</span></a>
+                <p class="nav-section">Suivi</p>
+                <a href="12-journal-corbeille.html">Journal</a>
+                <a href="12-journal-corbeille.html#corbeille">Corbeille <span class="count">3</span></a>
+                <p class="nav-section">Compte</p>
+                <a href="10-profil.html">Mon profil</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">HG</span>
+                <span class="sidebar-user-info">
+                    <strong>Hery Gestion</strong>
+                    <small>Gestionnaire</small>
+                </span>
+                <a class="logout" href="01-connexion.html">Quitter</a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="03-tableau-de-bord.html">Accueil</a>
+                    <span class="sep">/</span>
+                    <a href="04-clients-liste.html">Clients</a>
+                    <span class="sep">/</span>
+                    <span class="current">Rakoto Andry</span>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge badge-role badge-plain">Gestionnaire</span>
+                    <div class="topbar-user">
+                        <span class="avatar avatar-sm">HG</span>
+                        <span>Hery Gestion</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="contenu">
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">Fiche client</p>
+                        <div class="detail-title">
+                            <h1>Rakoto Andry</h1>
+                            <span class="badge badge-success">Client actif</span>
+                        </div>
+                        <p class="page-sub">Particulier · client depuis le 01/11/2026.</p>
+                    </div>
+                    <div class="page-actions">
+                        <a class="btn btn-secondary" href="04-clients-liste.html">← Retour</a>
+                        <a class="btn btn-primary" href="06-client-formulaire.html">Modifier</a>
+                        <a class="btn btn-danger-ghost" href="#confirmation">Supprimer</a>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Coordonnées</h2>
+                            <span class="muted">Mis à jour le 01/11/2026</span>
+                        </div>
+                        <div class="card-body">
+                            <dl class="info-list">
+                                <dt>Nom</dt>
+                                <dd>Rakoto</dd>
+                                <dt>Prénom</dt>
+                                <dd>Andry</dd>
+                                <dt>E-mail</dt>
+                                <dd>andry.rakoto@example.com</dd>
+                                <dt>Téléphone</dt>
+                                <dd>034 00 000 01</dd>
+                                <dt>Adresse</dt>
+                                <dd>Antananarivo</dd>
+                                <dt>Créé le</dt>
+                                <dd>01/11/2026 à 09:00</dd>
+                                <dt>Créé par</dt>
+                                <dd>Lala Caisse <span class="muted small">(utilisateur)</span></dd>
+                            </dl>
+                        </div>
+                    </section>
+
+                    <div class="stack">
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Résumé</h2>
+                            </div>
+                            <div class="card-body">
+                                <dl class="summary-list">
+                                    <div><dt>Commandes</dt><dd>2</dd></div>
+                                    <div><dt>Total cumulé</dt><dd>11 200 Ar</dd></div>
+                                    <div><dt>Dernière commande</dt><dd>20/11/2026</dd></div>
+                                    <div><dt>En attente</dt><dd>0</dd></div>
+                                    <div><dt>Statut</dt><dd>Actif</dd></div>
+                                </dl>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-head">
+                                <h2>Historique</h2>
+                            </div>
+                            <div class="card-body">
+                                <ul class="timeline">
+                                    <li>
+                                        <time datetime="2026-11-20">20/11/2026 · 08:50</time>
+                                        Commande <strong>CMD-2026-006</strong> enregistrée (payée).
+                                    </li>
+                                    <li>
+                                        <time datetime="2026-11-03">03/11/2026 · 09:15</time>
+                                        Commande <strong>CMD-2026-001</strong> livrée.
+                                    </li>
+                                    <li>
+                                        <time datetime="2026-11-01">01/11/2026 · 09:00</time>
+                                        Fiche client créée par Lala Caisse.
+                                    </li>
+                                </ul>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <section class="card" style="margin-top: 18px;">
+                    <div class="card-head">
+                        <h2>Commandes du client</h2>
+                        <a class="link" href="08-commandes-liste.html">Toutes les commandes →</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th class="num">Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono">CMD-2026-006</td>
+                                    <td>20/11/2026</td>
+                                    <td><span class="badge badge-info">Payée</span></td>
+                                    <td class="num">3 300 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">CMD-2026-001</td>
+                                    <td>03/11/2026</td>
+                                    <td><span class="badge badge-success">Livrée</span></td>
+                                    <td class="num">7 900 Ar</td>
+                                    <td class="row-actions"><a href="08-commandes-liste.html">Ouvrir</a></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-total">
+                                    <td colspan="3">Total des commandes</td>
+                                    <td class="num">11 200 Ar</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <details class="modal-demo" id="confirmation">
+                    <summary>Voir l'état « confirmation de suppression »</summary>
+                    <div class="modal-backdrop">
+                        <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+                            <div class="modal-icon" aria-hidden="true">!</div>
+                            <h2 id="modal-title">Supprimer ce client ?</h2>
+                            <p id="modal-desc">
+                                <strong>Rakoto Andry</strong> sera placé dans la corbeille. Ses 2 commandes sont conservées
+                                et la fiche pourra être restaurée par un gestionnaire.
+                            </p>
+                            <div class="modal-actions">
+                                <button class="btn btn-secondary" type="button">Annuler</button>
+                                <button class="btn btn-danger" type="button">Supprimer le client</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

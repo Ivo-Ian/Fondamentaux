@@ -1,0 +1,323 @@
+/* =========================================================================
+   Papeterie — page d'accueil publique (visiteurs)
+   S'appuie sur les variables de maquettes.css. Aucune dépendance externe.
+   ========================================================================= */
+
+body.landing {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+}
+
+/* -------------------------------------------------------------------------
+   Barre de navigation
+   ------------------------------------------------------------------------- */
+.landing-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px clamp(20px, 5vw, 56px);
+    background: rgba(244, 239, 228, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.landing-nav .brand {
+    margin-right: auto;
+}
+
+.landing-nav-links {
+    display: flex;
+    gap: 22px;
+}
+
+.landing-nav-links a {
+    color: var(--ink-soft);
+    font-size: .92rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.landing-nav-links a:hover {
+    color: var(--brand);
+}
+
+.landing-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.landing-nav-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* -------------------------------------------------------------------------
+   Héros
+   ------------------------------------------------------------------------- */
+.landing-hero {
+    padding: clamp(56px, 9vw, 110px) clamp(20px, 5vw, 56px) clamp(48px, 7vw, 88px);
+    background:
+        radial-gradient(900px 420px at 85% -10%, var(--brand-soft), transparent 60%),
+        radial-gradient(700px 380px at -10% 110%, var(--accent-soft), transparent 55%),
+        var(--paper);
+}
+
+.landing-hero-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.landing-hero h1 {
+    margin: 0 0 18px;
+    font-family: var(--font-title);
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.12;
+    color: var(--ink);
+}
+
+.landing-lead {
+    max-width: 620px;
+    margin: 0 auto 30px;
+    color: var(--ink-soft);
+    font-size: 1.06rem;
+    line-height: 1.7;
+}
+
+.landing-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.landing-cta .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.landing-cta .btn-lg {
+    padding: 13px 26px;
+    font-size: .98rem;
+}
+
+.landing-reassurance {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.landing-reassurance li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.landing-reassurance .icon {
+    color: var(--success);
+}
+
+/* -------------------------------------------------------------------------
+   Sections
+   ------------------------------------------------------------------------- */
+.landing-section {
+    padding: clamp(48px, 7vw, 84px) clamp(20px, 5vw, 56px);
+}
+
+.landing-section-alt {
+    background: var(--surface-2);
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.landing-section-head {
+    max-width: 640px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
+
+.landing-section-head h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-title);
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+    color: var(--ink);
+}
+
+.landing-section-head p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.6;
+}
+
+.landing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.landing-card {
+    padding: 24px;
+}
+
+.landing-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.landing-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.02rem;
+    color: var(--ink);
+}
+
+.landing-card p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+/* -------------------------------------------------------------------------
+   Étapes
+   ------------------------------------------------------------------------- */
+.landing-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.landing-step {
+    padding: 26px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.landing-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.landing-step h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: var(--ink);
+}
+
+.landing-step p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+/* -------------------------------------------------------------------------
+   Bandeau final + pied de page
+   ------------------------------------------------------------------------- */
+.landing-final {
+    padding: clamp(52px, 8vw, 96px) clamp(20px, 5vw, 56px);
+    background: var(--brand-dark);
+    color: #fff;
+    text-align: center;
+}
+
+.landing-final h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-title);
+    font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+}
+
+.landing-final p {
+    margin: 0 0 28px;
+    color: #cfe0da;
+    font-size: 1rem;
+}
+
+.landing-final .landing-cta {
+    margin-bottom: 0;
+}
+
+.landing-final .btn-secondary {
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .25);
+    color: #fff;
+}
+
+.landing-final .btn-secondary:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+.landing-footer {
+    padding: 26px clamp(20px, 5vw, 56px);
+    background: var(--paper-2);
+    border-top: 1px solid var(--line);
+}
+
+.landing-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.landing-footer p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+/* -------------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+    .landing-nav {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .landing-nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .landing-nav-actions {
+        margin-left: auto;
+    }
+}
