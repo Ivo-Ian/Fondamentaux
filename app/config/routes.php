@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\ClientController;
 use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
 use App\Controller\HomeController;
@@ -39,6 +40,13 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/categories/@id:[0-9]+/modifier', [CategorieController::class, 'afficherFormulaireModification']);
         $router->post('/categories/@id:[0-9]+/modifier', [CategorieController::class, 'modifier']);
         $router->post('/categories/@id:[0-9]+/supprimer', [CategorieController::class, 'supprimer']);
+
+        $router->get('/clients', [ClientController::class, 'lister']);
+        $router->get('/clients/creer', [ClientController::class, 'afficherFormulaireCreation']);
+        $router->post('/clients/creer', [ClientController::class, 'creer']);
+        $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'afficherFormulaireModification']);
+        $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
+        $router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimer']);
 
         $router->get('/produits', [ProduitController::class, 'lister']);
         $router->get('/produits/nouveau', [ProduitController::class, 'afficherFormulaireCreation']);
