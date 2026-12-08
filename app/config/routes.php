@@ -8,10 +8,12 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
 use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
+use App\Controller\ProduitController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -30,6 +32,20 @@ $router->group('', function (Router $router) use ($config) {
 
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+
+        $router->get('/categories', [CategorieController::class, 'lister']);
+        $router->get('/categories/nouveau', [CategorieController::class, 'afficherFormulaireCreation']);
+        $router->post('/categories', [CategorieController::class, 'creer']);
+        $router->get('/categories/@id:[0-9]+/modifier', [CategorieController::class, 'afficherFormulaireModification']);
+        $router->post('/categories/@id:[0-9]+/modifier', [CategorieController::class, 'modifier']);
+        $router->post('/categories/@id:[0-9]+/supprimer', [CategorieController::class, 'supprimer']);
+
+        $router->get('/produits', [ProduitController::class, 'lister']);
+        $router->get('/produits/nouveau', [ProduitController::class, 'afficherFormulaireCreation']);
+        $router->post('/produits', [ProduitController::class, 'creer']);
+        $router->get('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'afficherFormulaireModification']);
+        $router->post('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'modifier']);
+        $router->post('/produits/@id:[0-9]+/supprimer', [ProduitController::class, 'supprimer']);
 
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);

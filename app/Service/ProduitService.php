@@ -8,6 +8,7 @@ use App\Repository\CategorieRepository;
 use App\Repository\ProduitRepository;
 use App\Utils\Messages;
 use App\Utils\ProduitValidator;
+use App\Utils\ReferenceProduit;
 use PDOException;
 
 /**
@@ -94,6 +95,18 @@ final class ProduitService
         $stockBrut = trim($this->texte($donnees, 'stock'));
         $seuilBrut = trim($this->texte($donnees, 'seuil_alerte'));
 
+        $categorieId = (int) $categorieIdBrut;
+        $categorie = $categorieId > 0 ? $this->categories->trouverCategorie($categorieId) : null;
+
+        // On creation the reference is automatic: category prefix + next free number.
+        if ($id === null && $reference === '' && $categorie !== null) {
+            $prefixe = ReferenceProduit::prefixe($categorie['nom']);
+            $reference = ReferenceProduit::prochaineReference(
+                $prefixe,
+                $this->produits->listerReferencesAvecPrefixe($prefixe)
+            );
+        }
+
         $erreurs = $this->validateur->validerProduit([
             'reference' => $reference,
             'nom' => $nom,
@@ -104,12 +117,17 @@ final class ProduitService
             'seuil_alerte' => $seuilBrut,
         ]);
 
-        $categorieId = (int) $categorieIdBrut;
-        if (!isset($erreurs['categorie_id']) && $this->categories->trouverCategorie($categorieId) === null) {
+        // An empty reference is not user-actionable on creation (it is generated),
+        // the category error already points at what must be fixed.
+        if ($id === null && $reference === '') {
+            unset($erreurs['reference']);
+        }
+
+        if (!isset($erreurs['categorie_id']) && $categorie === null) {
             $erreurs['categorie_id'] = Messages::PRODUIT_CATEGORIE_INVALIDE;
         }
 
-        if (!isset($erreurs['reference']) && $this->produits->referenceExiste($reference, $id)) {
+        if (!isset($erreurs['reference']) && $reference !== '' && $this->produits->referenceExiste($reference, $id)) {
             $erreurs['reference'] = Messages::PRODUIT_REFERENCE_EXISTE;
         }
 

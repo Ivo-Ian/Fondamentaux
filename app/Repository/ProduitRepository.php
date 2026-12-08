@@ -170,6 +170,32 @@ final class ProduitRepository
         return $row !== null;
     }
 
+    /**
+     * References sharing a prefix (e.g. "ECR"), soft-deleted rows included:
+     * the UNIQUE constraint covers them too, so they still reserve a number.
+     *
+     * @return list<string>
+     */
+    public function listerReferencesAvecPrefixe(string $prefixe): array
+    {
+        $prefixe = (string) preg_replace('/[^A-Z0-9]/', '', strtoupper(trim($prefixe)));
+        if ($prefixe === '') {
+            return [];
+        }
+
+        $rows = $this->db->fetchAll(
+            'SELECT reference FROM produits WHERE reference LIKE ? ORDER BY reference',
+            [$prefixe . '-%']
+        );
+
+        $references = [];
+        foreach ($rows as $row) {
+            $references[] = (string) $row['reference'];
+        }
+
+        return $references;
+    }
+
     public function creerProduit(
         int $categorieId,
         string $reference,
