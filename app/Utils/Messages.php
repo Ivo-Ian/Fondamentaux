@@ -70,4 +70,13 @@ final class Messages
     public const PRODUIT_CREE = 'Produit créé.';
     public const PRODUIT_MODIFIE = 'Produit modifié.';
     public const PRODUIT_SUPPRIME = 'Produit supprimé.';
+
+    // Clients
+    public const CLIENT_NOM_REQUIS = 'Le nom du client est obligatoire.';
+    public const CLIENT_INTROUVABLE = 'Client introuvable.';
+    public const CLIENT_EMAIL_EXISTE = 'Cet e-mail est déjà utilisé par un autre client.';
+    public const CLIENT_CREE = 'Client créé.';
+    public const CLIENT_MODIFIE = 'Client modifié.';
+    public const CLIENT_SUPPRIME = 'Client supprimé.';
+    public const CLIENT_RESTORE = 'Client restauré.';
 }
