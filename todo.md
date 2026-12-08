@@ -63,7 +63,6 @@ traiterInscription(requete) -> reponse             # POST /inscription
 | `nom`, `email` | saisis, après nettoyage |
 | `mot_de_passe_hash` | résultat de `hacherMotDePasse` |
 | `role_id` | id du rôle `utilisateur` |
-| `langue_id` | id de la langue `fr` |
 | `notifications` | `1` |
 | `est_actif` | `1` |
 | `email_verifie_le` | `NULL` |

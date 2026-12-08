@@ -4,37 +4,52 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Utils\Config;
+use App\Repository\TableauDeBordRepository;
 use flight\Engine;
+use flight\Session;
 
 /**
- * Welcome page controller — canonical controller example for the skeleton.
+ * GET / — visitor entry point and dashboard.
  *
- * No Flight:: facade. No $_ENV. Inject what you need.
+ * A visitor (no session user) is sent to the login page; a connected user
+ * gets the dashboard.
  */
-class HomeController
+final class HomeController
 {
-    /** @var Engine<object> */
+    /** @var Engine */
     private $app;
 
-    /** @var Config */
-    private $config;
+    /** @var Session */
+    private $session;
 
-    /**
-     * @param Engine<object> $app
-     */
-    public function __construct(Engine $app, Config $config)
+    /** @var TableauDeBordRepository */
+    private $tableauDeBord;
+
+    public function __construct(Engine $app, Session $session, TableauDeBordRepository $tableauDeBord)
     {
         $this->app = $app;
-        $this->config = $config;
+        $this->session = $session;
+        $this->tableauDeBord = $tableauDeBord;
     }
 
     public function index(): void
     {
-        $this->app->render('welcome', [
-            'message' => 'You are gonna do great things!',
-            'env' => $this->config->env(),
-            'debug' => $this->config->isDebug(),
+        $utilisateur = $this->session->get('utilisateur');
+
+        if (!is_array($utilisateur)) {
+            $this->app->render('landing/index', [
+                'title' => 'Papeterie — Gestion simple de votre papeterie',
+            ]);
+            return;
+        }
+
+        $role = isset($utilisateur['role']) && is_string($utilisateur['role']) ? $utilisateur['role'] : '';
+
+        $this->app->render('accueil/index', [
+            'page' => 'accueil',
+            'utilisateur' => $utilisateur,
+            'indicateurs' => $this->tableauDeBord->indicateurs(),
+            'peut_voir_ca' => in_array($role, ['gestionnaire', 'administrateur'], true),
         ]);
     }
 }
