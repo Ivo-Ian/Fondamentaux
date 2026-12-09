@@ -11,6 +11,7 @@ PRAGMA foreign_keys = ON;
 
 DROP VIEW  IF EXISTS vue_top_produits;
 DROP VIEW  IF EXISTS vue_totaux_commandes;
+DROP TABLE IF EXISTS mouvements_stock;
 DROP TABLE IF EXISTS journal_actions;
 DROP TABLE IF EXISTS lignes_commande;
 DROP TABLE IF EXISTS commandes;
@@ -20,6 +21,7 @@ DROP TABLE IF EXISTS clients;
 DROP TABLE IF EXISTS reinitialisations_mdp;
 DROP TABLE IF EXISTS utilisateurs;
 DROP TABLE IF EXISTS types_action;
+DROP TABLE IF EXISTS types_mouvement_stock;
 DROP TABLE IF EXISTS statuts_commande;
 DROP TABLE IF EXISTS langues;
 DROP TABLE IF EXISTS roles;
@@ -44,6 +46,11 @@ CREATE TABLE statuts_commande (
 );
 
 CREATE TABLE types_action (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE types_mouvement_stock (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE
 );
@@ -145,7 +152,30 @@ CREATE TABLE lignes_commande (
 );
 
 -- ---------------------------------------------------------------------
--- 6. JOURNAL_ACTIONS (niveau 3)
+-- 6. MOUVEMENTS_STOCK (historique ; produits.stock reste le cache courant)
+-- ---------------------------------------------------------------------
+CREATE TABLE mouvements_stock (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    produit_id     INTEGER NOT NULL,
+    type_id        INTEGER NOT NULL,
+    quantite       INTEGER NOT NULL,              -- signé : + entrée, - sortie
+    stock_apres    INTEGER NOT NULL,              -- stock du produit après le mouvement
+    commande_id    INTEGER,                      -- renseigné pour une vente
+    utilisateur_id INTEGER,                      -- auteur du mouvement
+    motif          TEXT,
+    cree_le        TEXT    NOT NULL,
+    FOREIGN KEY (produit_id)     REFERENCES produits(id),
+    FOREIGN KEY (type_id)        REFERENCES types_mouvement_stock(id),
+    FOREIGN KEY (commande_id)    REFERENCES commandes(id) ON DELETE SET NULL,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_mouvements_stock_produit ON mouvements_stock(produit_id, cree_le);
+
+CREATE INDEX idx_mouvements_stock_commande ON mouvements_stock(commande_id);
+
+-- ---------------------------------------------------------------------
+-- 7. JOURNAL_ACTIONS (niveau 3)
 -- ---------------------------------------------------------------------
 CREATE TABLE journal_actions (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -160,7 +190,7 @@ CREATE TABLE journal_actions (
 );
 
 -- ---------------------------------------------------------------------
--- 7. VUES (totaux calculés à un seul endroit)
+-- 8. VUES (totaux calculés à un seul endroit)
 -- ---------------------------------------------------------------------
 CREATE VIEW vue_totaux_commandes AS
 SELECT c.id AS commande_id,
@@ -225,3 +255,6 @@ INSERT INTO statuts_commande (libelle) VALUES
 INSERT INTO types_action (libelle) VALUES
 ('creation'), ('modification'), ('suppression'),
 ('restauration'), ('connexion'), ('refus_acces');
+
+INSERT INTO types_mouvement_stock (libelle) VALUES
+('entree'), ('sortie'), ('ajustement'), ('vente'), ('annulation');
