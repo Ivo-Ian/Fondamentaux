@@ -32,4 +32,58 @@ final class Messages
 
     // Sécurité transversale
     public const CSRF_INVALIDE = 'Le formulaire a expiré ou est invalide. Merci de réessayer.';
+    public const ACCES_REFUSE = "Vous n'avez pas les droits nécessaires pour effectuer cette action.";
+
+    // Catégories
+    public const CATEGORIE_NOM_REQUIS = 'Le nom de la catégorie est obligatoire.';
+    public const CATEGORIE_NOM_TROP_COURT = 'Le nom de la catégorie doit contenir au moins 2 caractères.';
+    public const CATEGORIE_NOM_TROP_LONG = 'Le nom de la catégorie ne peut pas dépasser 100 caractères.';
+    public const CATEGORIE_NOM_EXISTE = 'Une catégorie porte déjà ce nom.';
+    public const CATEGORIE_DESCRIPTION_TROP_LONGUE = 'La description ne peut pas dépasser 255 caractères.';
+    public const CATEGORIE_INTROUVABLE = 'Catégorie introuvable.';
+    public const CATEGORIE_CONTIENT_PRODUITS = 'Impossible de supprimer cette catégorie : des produits y sont encore rattachés. Déplacez ou supprimez ces produits d’abord.';
+    public const CATEGORIE_CREEE = 'Catégorie créée.';
+    public const CATEGORIE_MODIFIEE = 'Catégorie modifiée.';
+    public const CATEGORIE_SUPPRIMEE = 'Catégorie supprimée.';
+
+    // Produits
+    public const PRODUIT_REFERENCE_REQUISE = 'La référence du produit est obligatoire.';
+    public const PRODUIT_REFERENCE_TROP_COURTE = 'La référence doit contenir au moins 2 caractères.';
+    public const PRODUIT_REFERENCE_TROP_LONGUE = 'La référence ne peut pas dépasser 50 caractères.';
+    public const PRODUIT_REFERENCE_FORMAT = 'La référence ne peut contenir que des lettres, des chiffres et des tirets.';
+    public const PRODUIT_REFERENCE_EXISTE = 'Cette référence produit existe déjà.';
+    public const PRODUIT_NOM_REQUIS = 'Le nom du produit est obligatoire.';
+    public const PRODUIT_NOM_TROP_COURT = 'Le nom du produit doit contenir au moins 2 caractères.';
+    public const PRODUIT_NOM_TROP_LONG = 'Le nom du produit ne peut pas dépasser 150 caractères.';
+    public const PRODUIT_DESCRIPTION_TROP_LONGUE = 'La description ne peut pas dépasser 500 caractères.';
+    public const PRODUIT_CATEGORIE_REQUISE = 'La catégorie est obligatoire.';
+    public const PRODUIT_CATEGORIE_INVALIDE = "La catégorie sélectionnée n'existe pas.";
+    public const PRODUIT_PRIX_REQUIS = 'Le prix unitaire est obligatoire.';
+    public const PRODUIT_PRIX_INVALIDE = 'Le prix unitaire doit être un nombre positif (2 décimales maximum).';
+    public const PRODUIT_PRIX_TROP_ELEVE = 'Le prix unitaire dépasse le plafond autorisé.';
+    public const PRODUIT_STOCK_REQUIS = 'Le stock est obligatoire.';
+    public const PRODUIT_STOCK_INVALIDE = 'Le stock doit être un entier positif ou nul.';
+    public const PRODUIT_SEUIL_REQUIS = "Le seuil d'alerte est obligatoire.";
+    public const PRODUIT_SEUIL_INVALIDE = "Le seuil d'alerte doit être un entier positif ou nul.";
+    public const PRODUIT_AVERTISSEMENT_SEUIL = "Attention : le seuil d'alerte est supérieur au stock actuel.";
+    public const PRODUIT_INTROUVABLE = 'Produit introuvable.';
+    public const PRODUIT_CREE = 'Produit créé.';
+    public const PRODUIT_MODIFIE = 'Produit modifié.';
+    public const PRODUIT_SUPPRIME = 'Produit supprimé.';
+
+    // Clients
+    public const CLIENT_NOM_REQUIS = 'Le nom du client est obligatoire.';
+    public const CLIENT_INTROUVABLE = 'Client introuvable.';
+    public const CLIENT_EMAIL_EXISTE = 'Cet e-mail est déjà utilisé par un autre client.';
+    public const CLIENT_CREE = 'Client créé.';
+    public const CLIENT_MODIFIE = 'Client modifié.';
+    public const CLIENT_SUPPRIME = 'Client supprimé.';
+    public const CLIENT_RESTORE = 'Client restauré.';
+
+    // Stock
+    public const STOCK_OPERATION_INVALIDE = "Type d'opération de stock invalide.";
+    public const STOCK_QUANTITE_REQUISE = 'La quantité est obligatoire.';
+    public const STOCK_QUANTITE_INVALIDE = 'La quantité doit être un entier strictement positif.';
+    public const STOCK_INSUFFISANT = 'Stock insuffisant pour effectuer ce retrait (le stock ne peut pas devenir négatif).';
+    public const STOCK_MIS_A_JOUR = 'Stock mis à jour.';
 }
