@@ -79,4 +79,11 @@ final class Messages
     public const CLIENT_MODIFIE = 'Client modifié.';
     public const CLIENT_SUPPRIME = 'Client supprimé.';
     public const CLIENT_RESTORE = 'Client restauré.';
+
+    // Stock
+    public const STOCK_OPERATION_INVALIDE = "Type d'opération de stock invalide.";
+    public const STOCK_QUANTITE_REQUISE = 'La quantité est obligatoire.';
+    public const STOCK_QUANTITE_INVALIDE = 'La quantité doit être un entier strictement positif.';
+    public const STOCK_INSUFFISANT = 'Stock insuffisant pour effectuer ce retrait (le stock ne peut pas devenir négatif).';
+    public const STOCK_MIS_A_JOUR = 'Stock mis à jour.';
 }

@@ -74,6 +74,13 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                    <?= $pageCourante === 'categories' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('tag') ?><span>Catégories</span></span>
                 </a>
+                <?php if ($roleUtilisateur === 'gestionnaire') : ?>
+                    <a href="<?= app_e($base_url) ?>stock"
+                       class="<?= $pageCourante === 'stock' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'stock' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('inbox') ?><span>Stock</span></span>
+                    </a>
+                <?php endif; ?>
                 <span class="nav-disabled" aria-disabled="true">
                     <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
                     <span class="count">à venir</span>

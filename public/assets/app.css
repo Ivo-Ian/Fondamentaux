@@ -207,3 +207,25 @@
     display: flex;
     gap: 6px;
 }
+
+/* Ajustement rapide du stock */
+.stock-adjust-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.stock-select {
+    padding: 5px 8px;
+    font-size: .82rem;
+}
+
+.stock-input {
+    width: 72px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: .85rem;
+}

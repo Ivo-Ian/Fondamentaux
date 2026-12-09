@@ -15,6 +15,7 @@ use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
 use App\Controller\ProduitController;
+use App\Controller\StockController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -54,6 +55,9 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'afficherFormulaireModification']);
         $router->post('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'modifier']);
         $router->post('/produits/@id:[0-9]+/supprimer', [ProduitController::class, 'supprimer']);
+
+        $router->get('/stock', [StockController::class, 'index']);
+        $router->post('/stock/@id:[0-9]+/ajuster', [StockController::class, 'ajuster']);
 
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);
