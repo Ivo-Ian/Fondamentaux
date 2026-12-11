@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AdminJournalController;
 use App\Controller\ClientController;
 use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
@@ -15,6 +16,7 @@ use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
 use App\Controller\ProduitController;
+use App\Middleware\AdminMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -60,5 +62,8 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/posts', [PostController::class, 'apiIndex']);
             $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
         });
+        $router->group('/admin', function (Router $router) {
+            $router->get('/journal', [AdminJournalController::class, 'index']);
+        }, [AdminMiddleware::class]);
     }
 }, [SecurityHeadersMiddleware::class]);
