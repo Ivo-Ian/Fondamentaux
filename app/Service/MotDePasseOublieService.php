@@ -73,14 +73,14 @@ final class MotDePasseOublieService
      * Request a reset link. The response is identical for a known and an
      * unknown account; only throttling can refuse the request.
      *
-     * @return array{ok: bool, erreur: string|null}
+     * @return array{ok: bool, erreur: string|null, lien: string|null}
      */
     public function demander(string $email, string $ip): array
     {
         $email = strtolower(trim($email));
 
         if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            return ['ok' => false, 'erreur' => Messages::EMAIL_INVALIDE];
+            return ['ok' => false, 'erreur' => Messages::EMAIL_INVALIDE, 'lien' => null];
         }
 
         $maintenant = gmdate('Y-m-d H:i:s');
@@ -101,7 +101,7 @@ final class MotDePasseOublieService
                 gmdate('Y-m-d H:i:s', time() - self::FENETRE_MINUTES * 60)
             ) >= self::MAX_DEMANDES
         ) {
-            return ['ok' => false, 'erreur' => Messages::MOT_DE_PASSE_OUBLIE_TROP_DE_DEMANDES];
+            return ['ok' => false, 'erreur' => Messages::MOT_DE_PASSE_OUBLIE_TROP_DE_DEMANDES, 'lien' => null];
         }
 
         // Record the request even for an unknown address: the limit must
@@ -110,7 +110,7 @@ final class MotDePasseOublieService
 
         $utilisateur = $this->utilisateurs->trouverParEmail($email);
         if ($utilisateur === null) {
-            return ['ok' => true, 'erreur' => null];
+            return ['ok' => true, 'erreur' => null, 'lien' => null];
         }
 
         $jeton = bin2hex(random_bytes(32));
@@ -128,7 +128,7 @@ final class MotDePasseOublieService
             . "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
         );
 
-        return ['ok' => true, 'erreur' => null];
+        return ['ok' => true, 'erreur' => null, 'lien' => $lien];
     }
 
     /**

@@ -18,11 +18,22 @@ final class LogMailer implements Mailer
     /** @var string */
     private $repertoire;
 
-    public function __construct(?string $repertoire = null)
+    public function __construct()
     {
-        $this->repertoire = $repertoire !== null && $repertoire !== ''
-            ? $repertoire
-            : dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'mails';
+        $this->repertoire = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'mails';
+    }
+
+    /**
+     * Test/CLI factory: write to another directory without adding a scalar
+     * constructor parameter (Dice reflects constructors and PHP 8.5 warns on
+     * untyped built-in parameters).
+     */
+    public static function avecRepertoire(string $repertoire): self
+    {
+        $mailer = new self();
+        $mailer->repertoire = $repertoire;
+
+        return $mailer;
     }
 
     public function envoyer(string $destinataire, string $sujet, string $corps): void

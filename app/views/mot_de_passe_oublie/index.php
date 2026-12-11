@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/_helpers.php';
 /** @var string $email */
 /** @var string|null $message */
 /** @var string|null $erreur */
+/** @var string|null $lien */
 
 ob_start();
 ?>
@@ -45,6 +46,13 @@ ob_start();
         <div class="alert alert-error" role="alert">
             <span class="alert-icon" aria-hidden="true"><?= app_icon('alert', 13) ?></span>
             <div><?= app_e($erreur) ?></div>
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($lien) && is_string($lien) && $lien !== '') : ?>
+        <div class="demo-box">
+            <strong class="label-icon"><?= app_icon('key', 14) ?><span>Lien de test (développement)</span></strong>
+            <a href="<?= app_e($lien) ?>"><?= app_e($lien) ?></a>
         </div>
     <?php endif; ?>
 

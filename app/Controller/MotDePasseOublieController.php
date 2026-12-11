@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\MotDePasseOublieService;
+use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\Messages;
 use flight\Engine;
@@ -28,21 +29,32 @@ final class MotDePasseOublieController
     /** @var CsrfToken */
     private $csrf;
 
+    /** @var Config */
+    private $config;
+
     public function __construct(
         Engine $app,
         MotDePasseOublieService $service,
         Session $session,
-        CsrfToken $csrf
+        CsrfToken $csrf,
+        Config $config
     ) {
         $this->app = $app;
         $this->service = $service;
         $this->session = $session;
         $this->csrf = $csrf;
+        $this->config = $config;
     }
 
     public function afficherFormulaire(): void
     {
-        $this->rendre('', null, $this->consommerFlash('flash_success'), $this->consommerFlash('flash_error'));
+        $this->rendre(
+            '',
+            null,
+            $this->consommerFlash('flash_success'),
+            $this->consommerFlash('flash_error'),
+            $this->consommerFlash('flash_lien_reinitialisation')
+        );
     }
 
     public function envoyerLien(): void
@@ -62,19 +74,32 @@ final class MotDePasseOublieController
         if ($resultat['ok']) {
             // Neutral message: never reveal whether the account exists.
             $this->session->set('flash_success', Messages::MOT_DE_PASSE_OUBLIE_DEMANDE);
+
+            // No real e-mail in this project: in development only, expose
+            // the link so the flow can be tested end to end.
+            if ($resultat['lien'] !== null && $this->config->env() === 'development') {
+                $this->session->set('flash_lien_reinitialisation', $resultat['lien']);
+            }
+
             $this->app->redirect('/mot-de-passe-oublie');
             return;
         }
 
-        $this->rendre($email, $resultat['erreur'], null, null);
+        $this->rendre($email, $resultat['erreur'], null, null, null);
     }
 
-    private function rendre(string $email, ?string $erreur, ?string $message, ?string $flashErreur): void
-    {
+    private function rendre(
+        string $email,
+        ?string $erreur,
+        ?string $message,
+        ?string $flashErreur,
+        ?string $lien
+    ): void {
         $this->app->render('mot_de_passe_oublie/index', [
             'email' => $email,
             'erreur' => $erreur ?? $flashErreur,
             'message' => $message,
+            'lien' => $lien,
             'csrf_token' => $this->csrf->token($this->session),
         ]);
     }

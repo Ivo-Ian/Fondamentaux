@@ -52,7 +52,7 @@ final class ReinitialisationController
             return;
         }
 
-        $this->rendre($jetonTexte, true, [], []);
+        $this->rendre($jetonTexte, true, []);
     }
 
     /**
