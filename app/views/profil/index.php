@@ -8,18 +8,27 @@ require_once dirname(__DIR__) . '/_helpers.php';
 /** @var string $base_url */
 /** @var string $csp_nonce */
 /** @var string $csrf_token */
-/** @var array{id: int, nom: string, email: string, role: string} $profil */
+/** @var array{id: int, nom: string, email: string, role: string, email_verifie: bool} $profil */
+/** @var array{email: string, expire_le: string}|null $email_en_attente */
 /** @var array{nom: string, email: string} $valeurs */
 /** @var array<string, string> $erreurs */
 /** @var array<string, string> $erreurs_mot_de_passe */
 /** @var string|null $message */
 /** @var string|null $erreur */
 
-$profilListe = isset($profil) && is_array($profil) ? $profil : ['id' => 0, 'nom' => '', 'email' => '', 'role' => ''];
+$profilListe = isset($profil) && is_array($profil) ? $profil : ['id' => 0, 'nom' => '', 'email' => '', 'role' => '', 'email_verifie' => true];
 $valeursListe = isset($valeurs) && is_array($valeurs) ? $valeurs : ['nom' => '', 'email' => ''];
 $erreursListe = isset($erreurs) && is_array($erreurs) ? $erreurs : [];
 $erreursMdpListe = isset($erreurs_mot_de_passe) && is_array($erreurs_mot_de_passe) ? $erreurs_mot_de_passe : [];
 $role = isset($profilListe['role']) && is_string($profilListe['role']) ? $profilListe['role'] : '';
+$emailVerifie = isset($profilListe['email_verifie']) ? (bool) $profilListe['email_verifie'] : true;
+$emailEnAttenteDonnees = isset($email_en_attente) && is_array($email_en_attente) ? $email_en_attente : null;
+$nouvelleAdresse = $emailEnAttenteDonnees !== null && isset($emailEnAttenteDonnees['email']) && is_string($emailEnAttenteDonnees['email'])
+    ? $emailEnAttenteDonnees['email']
+    : '';
+$expireNouvelleAdresse = $emailEnAttenteDonnees !== null && isset($emailEnAttenteDonnees['expire_le']) && is_string($emailEnAttenteDonnees['expire_le'])
+    ? substr($emailEnAttenteDonnees['expire_le'], 0, 16)
+    : '';
 
 ob_start();
 ?>
@@ -73,6 +82,16 @@ ob_start();
     </div>
 <?php endif; ?>
 
+<?php if (!$emailVerifie) : ?>
+    <div class="alert alert-warning" role="status" style="margin-bottom: 16px;">
+        <span class="alert-icon" aria-hidden="true"><?= app_icon('alert', 13) ?></span>
+        <div>
+            Votre adresse e-mail n'est pas vérifiée : les actions d'écriture sont bloquées.
+            <a href="<?= app_e($base_url) ?>verification-email">Gérer la vérification</a>.
+        </div>
+    </div>
+<?php endif; ?>
+
 <section class="card" style="margin-bottom: 20px;">
     <div class="card-body">
         <h2 class="label-icon">
@@ -103,7 +122,14 @@ ob_start();
                     <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required
                            value="<?= app_e($valeursListe['email'] ?? '') ?>"
                            <?= isset($erreursListe['email']) ? 'aria-invalid="true" aria-describedby="erreur-email"' : '' ?>>
-                    <span class="hint">Cet e-mail sert aussi à vous connecter.</span>
+                    <span class="hint">Cet e-mail sert aussi à vous connecter. Le changer envoie un lien de confirmation à la nouvelle adresse.</span>
+                    <?php if ($nouvelleAdresse !== '') : ?>
+                        <span class="hint">
+                            Changement en attente : <code><?= app_e($nouvelleAdresse) ?></code>
+                            (lien valable jusqu'au <?= app_e($expireNouvelleAdresse) ?> UTC).
+                            L'ancienne adresse reste active jusque-là.
+                        </span>
+                    <?php endif; ?>
                     <?php if (isset($erreursListe['email'])) : ?>
                         <span class="error" id="erreur-email" role="alert"><?= app_e($erreursListe['email']) ?></span>
                     <?php endif; ?>

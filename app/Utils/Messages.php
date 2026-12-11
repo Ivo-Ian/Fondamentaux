@@ -23,7 +23,7 @@ final class Messages
     public const MOT_DE_PASSE_TROP_LONG = 'Le mot de passe ne peut pas dépasser 72 caractères.';
     public const CONFIRMATION_REQUISE = 'La confirmation du mot de passe est obligatoire.';
     public const CONFIRMATION_DIFFERENTE = 'La confirmation ne correspond pas au mot de passe.';
-    public const INSCRIPTION_SUCCES = 'Compte créé, vous pouvez vous connecter.';
+    public const INSCRIPTION_SUCCES = 'Compte créé. Vérifiez votre adresse e-mail, puis connectez-vous.';
 
     // Connexion / déconnexion
     public const CONNEXION_ECHEC = 'E-mail ou mot de passe incorrect.';
@@ -43,6 +43,17 @@ final class Messages
     public const MOT_DE_PASSE_OUBLIE_TROP_DE_DEMANDES = 'Trop de demandes. Merci de patienter quelques minutes avant de réessayer.';
     public const REINITIALISATION_JETON_INVALIDE = 'Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.';
     public const REINITIALISATION_SUCCES = 'Mot de passe réinitialisé. Vous pouvez maintenant vous connecter.';
+
+    // Vérification de l'adresse e-mail
+    public const VERIFICATION_EMAIL_ENVOYEE = 'Un e-mail de vérification vient d’être envoyé.';
+    public const VERIFICATION_EMAIL_ENVOYEE_NOUVELLE_ADRESSE = 'Un lien de vérification a été envoyé à la nouvelle adresse. Elle ne sera active qu’après confirmation.';
+    public const VERIFICATION_EMAIL_SUCCES = 'Votre adresse e-mail est vérifiée.';
+    public const VERIFICATION_EMAIL_CHANGEMENT_SUCCES = 'Votre nouvelle adresse e-mail est confirmée.';
+    public const VERIFICATION_EMAIL_DEJA_VERIFIEE = 'Votre adresse e-mail est déjà vérifiée.';
+    public const VERIFICATION_EMAIL_JETON_INVALIDE = 'Ce lien de vérification est invalide, expiré ou déjà utilisé.';
+    public const VERIFICATION_EMAIL_TROP_DE_DEMANDES = 'Trop de demandes. Merci de patienter quelques minutes avant de réessayer.';
+    public const VERIFICATION_EMAIL_MEME_ADRESSE = 'C’est déjà l’adresse de votre compte.';
+    public const EMAIL_NON_VERIFIE = 'Vérifiez votre adresse e-mail avant d’effectuer cette action.';
 
     // Sécurité transversale
     public const CSRF_INVALIDE = 'Le formulaire a expiré ou est invalide. Merci de réessayer.';

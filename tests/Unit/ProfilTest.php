@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\ProfilController;
+use App\Repository\ReinitialisationRepository;
 use App\Repository\UtilisateurRepository;
+use App\Repository\VerificationEmailRepository;
+use App\Service\Mailer;
 use App\Service\ProfilService;
+use App\Service\VerificationEmailService;
+use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\InscriptionValidator;
 use App\Utils\Messages;
@@ -18,6 +23,21 @@ use flight\net\Request;
 use flight\Session;
 use flight\util\Collection;
 use PHPUnit\Framework\TestCase;
+
+final class MailerEspionProfil implements Mailer
+{
+    /** @var list<array{destinataire: string, sujet: string, corps: string}> */
+    public $messages = [];
+
+    public function envoyer(string $destinataire, string $sujet, string $corps): void
+    {
+        $this->messages[] = [
+            'destinataire' => $destinataire,
+            'sujet' => $sujet,
+            'corps' => $corps,
+        ];
+    }
+}
 
 final class ProfilTest extends TestCase
 {
@@ -54,15 +74,49 @@ final class ProfilTest extends TestCase
         $db->runQuery("INSERT INTO roles (libelle) VALUES ('utilisateur'), ('administrateur')");
         $db->runQuery("INSERT INTO langues (code, libelle) VALUES ('fr', 'Français')");
 
+        $db->exec(
+            'CREATE TABLE verifications_email (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                utilisateur_id INTEGER NOT NULL,
+                email TEXT NOT NULL,
+                jeton_hash TEXT NOT NULL UNIQUE,
+                expire_le TEXT NOT NULL,
+                utilise_le TEXT,
+                cree_le TEXT NOT NULL,
+                FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+            )'
+        );
+        $db->exec(
+            'CREATE TABLE demandes_reinitialisation (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email_hash TEXT NOT NULL,
+                ip_hash TEXT NOT NULL,
+                cree_le TEXT NOT NULL
+            )'
+        );
+
         return $db;
     }
 
-    private function creerService(SimplePdo $db): ProfilService
+    private function creerService(SimplePdo $db, ?MailerEspionProfil $mailer = null): ProfilService
     {
+        $mailer = $mailer ?? new MailerEspionProfil();
+        $utilisateurs = new UtilisateurRepository($db);
+        $verifications = new VerificationEmailService(
+            $utilisateurs,
+            new VerificationEmailRepository($db),
+            new ReinitialisationRepository($db),
+            new InscriptionValidator(),
+            $mailer,
+            new Config(['app' => ['base_url' => '/']]),
+            $db
+        );
+
         return new ProfilService(
-            new UtilisateurRepository($db),
+            $utilisateurs,
             new ProfilValidator(new InscriptionValidator()),
-            new PasswordHasher()
+            new PasswordHasher(),
+            $verifications
         );
     }
 
@@ -84,23 +138,35 @@ final class ProfilTest extends TestCase
         return (int) $db->lastInsertId();
     }
 
-    public function testModificationDuNomEtDeLEmail(): void
+    public function testModificationDuNomEtDemandeDeChangementDElemail(): void
     {
         $db = $this->creerDb();
-        $service = $this->creerService($db);
+        $mailer = new MailerEspionProfil();
+        $service = $this->creerService($db, $mailer);
         $id = $this->creerUtilisateur($db);
 
         $resultat = $service->modifierProfil($id, [
             'nom' => '  Lala Modifiée  ',
             'email' => '  LALA2@PAPETERIE.TEST ',
-        ]);
+        ], '10.0.0.1');
 
         $this->assertTrue($resultat['ok']);
         $this->assertSame([], $resultat['erreurs']);
+        $this->assertTrue($resultat['email_en_attente']);
 
         $ligne = $db->fetchRow('SELECT nom, email FROM utilisateurs WHERE id = ?', [$id]);
         $this->assertSame('Lala Modifiée', $ligne['nom'] ?? null);
-        $this->assertSame('lala2@papeterie.test', $ligne['email'] ?? null);
+        // The new address is only applied after confirmation.
+        $this->assertSame('lala@papeterie.test', $ligne['email'] ?? null);
+
+        $jeton = $db->fetchRow(
+            'SELECT email, jeton_hash FROM verifications_email WHERE utilisateur_id = ?',
+            [$id]
+        );
+        $this->assertSame('lala2@papeterie.test', $jeton['email'] ?? null);
+        $this->assertNotSame('', $jeton['jeton_hash'] ?? '');
+        $this->assertCount(1, $mailer->messages);
+        $this->assertSame('lala2@papeterie.test', $mailer->messages[0]['destinataire']);
     }
 
     /**
@@ -252,6 +318,7 @@ final class ProfilTest extends TestCase
         $this->assertSame('utilisateur', $utilisateur['role'] ?? null);
         $this->assertSame(1, $utilisateur['role_id'] ?? null);
         $this->assertSame('Lala Modifiée', $utilisateur['nom'] ?? null);
-        $this->assertSame('lala2@papeterie.test', $utilisateur['email'] ?? null);
+        // The new address is pending: the session keeps the confirmed one.
+        $this->assertSame('lala@papeterie.test', $utilisateur['email'] ?? null);
     }
 }

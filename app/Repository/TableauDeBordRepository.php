@@ -69,6 +69,38 @@ final class TableauDeBordRepository
     }
 
     /**
+     * Computes dashboard alerts directly in the database.
+     *
+     * @return array{stock_bas: int, ruptures: int, commandes_en_retard: int, delai_retard_jours: int}
+     */
+    public function alertes(): array
+    {
+        $rowStock = $this->db->fetchRow(
+            'SELECT
+                COALESCE(SUM(CASE WHEN stock <= seuil_alerte THEN 1 ELSE 0 END), 0) AS stock_bas,
+                COALESCE(SUM(CASE WHEN stock = 0 THEN 1 ELSE 0 END), 0) AS ruptures
+             FROM produits
+             WHERE supprime_le IS NULL'
+        );
+
+        $enRetard = $this->valeurInt(
+            "SELECT COUNT(*)
+             FROM commandes c
+             JOIN statuts_commande s ON s.id = c.statut_id
+             WHERE c.supprime_le IS NULL
+               AND s.libelle IN ('en_attente', 'payee')
+               AND c.date_commande < datetime('now', '-3 days')"
+        );
+
+        return [
+            'stock_bas' => (int) ($rowStock['stock_bas'] ?? 0),
+            'ruptures' => (int) ($rowStock['ruptures'] ?? 0),
+            'commandes_en_retard' => $enRetard,
+            'delai_retard_jours' => 3,
+        ];
+    }
+
+    /**
      * Returns chronological evolution points (day or month) for the chart.
      *
      * @return list<array{periode: string, ca: float, nb_commandes: int}>
@@ -131,6 +163,73 @@ final class TableauDeBordRepository
                 'statut' => (string) $row['statut'],
                 'date_commande' => (string) $row['date_commande'],
                 'total' => (float) $row['total'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Returns order counts grouped by status for the donut chart.
+     *
+     * @return list<array{statut: string, nb: int}>
+     */
+    public function repartitionStatuts(?string $dateDebut = null, ?string $dateFin = null): array
+    {
+        [$wherePeriode, $params] = $this->construireFiltrePeriode('c.date_commande', $dateDebut, $dateFin);
+
+        $rows = $this->db->fetchAll(
+            "SELECT s.libelle AS statut, COUNT(c.id) AS nb
+             FROM statuts_commande s
+             LEFT JOIN commandes c ON c.statut_id = s.id AND c.supprime_le IS NULL{$wherePeriode}
+             GROUP BY s.id, s.libelle
+             ORDER BY s.id ASC",
+            $params
+        );
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'statut' => (string) $row['statut'],
+                'nb' => (int) $row['nb'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Returns top-selling products (paid or delivered orders) for horizontal bars.
+     *
+     * @return list<array{id: int, reference: string, nom: string, quantite_vendue: int, chiffre_affaires: float}>
+     */
+    public function topProduits(?string $dateDebut = null, ?string $dateFin = null, int $limite = 5): array
+    {
+        [$wherePeriode, $params] = $this->construireFiltrePeriode('c.date_commande', $dateDebut, $dateFin);
+        $params[] = $limite;
+
+        $rows = $this->db->fetchAll(
+            "SELECT p.id, p.reference, p.nom,
+                    SUM(l.quantite) AS quantite_vendue,
+                    SUM(l.quantite * l.prix_unitaire) AS chiffre_affaires
+             FROM lignes_commande l
+             JOIN commandes c ON c.id = l.commande_id AND c.supprime_le IS NULL{$wherePeriode}
+             JOIN statuts_commande s ON s.id = c.statut_id AND s.libelle IN ('payee', 'livree')
+             JOIN produits p ON p.id = l.produit_id
+             GROUP BY p.id, p.reference, p.nom
+             ORDER BY chiffre_affaires DESC, quantite_vendue DESC
+             LIMIT ?",
+            $params
+        );
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'id' => (int) $row['id'],
+                'reference' => (string) $row['reference'],
+                'nom' => (string) $row['nom'],
+                'quantite_vendue' => (int) $row['quantite_vendue'],
+                'chiffre_affaires' => (float) $row['chiffre_affaires'],
             ];
         }
 
