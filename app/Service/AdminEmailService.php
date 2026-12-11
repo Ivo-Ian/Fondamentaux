@@ -156,7 +156,9 @@ final class AdminEmailService
                 continue;
             }
 
-            if (preg_match('/^\[([^\]]+)\] À : (.+)\nSujet : (.+)\n\n(.*)$/s', $bloc, $correspondances) !== 1) {
+            // Date, recipient and subject are single lines: never let .+
+            // swallow the body (the /s flag would make it span lines).
+            if (preg_match('/^\[([^\]]+)\] À : ([^\n]+)\nSujet : ([^\n]+)\n\n(.*)$/s', $bloc, $correspondances) !== 1) {
                 continue;
             }
 
