@@ -14,7 +14,8 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
-use App\Utils\Config;
+use App\Repository\JournalRepository;
+use App\Service\JournalService;
 use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
@@ -120,6 +121,8 @@ $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(\App\Repository\JournalRepository::class, ['shared' => true]);
+    $container = $container->addRule(\App\Service\JournalService::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

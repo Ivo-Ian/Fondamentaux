@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Repository\UtilisateurRepository;
+use App\Service\JournalService;
 use App\Utils\Messages;
 use App\Utils\PasswordHasher;
 
@@ -31,10 +32,14 @@ final class ConnexionService
     /** @var PasswordHasher */
     private $securite;
 
-    public function __construct(UtilisateurRepository $depot, PasswordHasher $securite)
+    /** @var JournalService|null */
+    private $journal;
+
+    public function __construct(UtilisateurRepository $depot, PasswordHasher $securite, ?JournalService $journal = null)
     {
         $this->depot = $depot;
         $this->securite = $securite;
+        $this->journal = $journal;
     }
 
     /**
@@ -59,6 +64,7 @@ final class ConnexionService
         if ($utilisateur === null) {
             // Same bcrypt cost as a real check to limit timing leaks.
             $this->securite->verifierMotDePasse($motDePasse, self::DUMMY_HASH);
+            $this->journaliserEchec(null);
             return $this->echec(Messages::CONNEXION_ECHEC);
         }
 
@@ -71,6 +77,7 @@ final class ConnexionService
 
         // An inactive account can never log in.
         if ($utilisateur['est_actif'] !== 1) {
+            $this->journaliserEchec($utilisateur['id']);
             return $this->echec(Messages::CONNEXION_ECHEC);
         }
 
@@ -85,6 +92,8 @@ final class ConnexionService
             }
 
             $this->depot->enregistrerEchecConnexion($utilisateur['id'], $tentatives, $nouveauBlocage);
+
+            $this->journaliserEchec($utilisateur['id']);
 
             return $this->echec(
                 $nouveauBlocage !== null ? Messages::CONNEXION_BLOQUEE : Messages::CONNEXION_ECHEC
@@ -113,6 +122,13 @@ final class ConnexionService
      *     utilisateur: null
      * }
      */
+    private function journaliserEchec(?int $utilisateurId): void
+    {
+        if ($this->journal !== null) {
+            $this->journal->enregistrer('connexion_echouee', null, null, $utilisateurId, []);
+        }
+    }
+
     private function echec(string $message): array
     {
         return ['ok' => false, 'erreur' => $message, 'utilisateur' => null];
