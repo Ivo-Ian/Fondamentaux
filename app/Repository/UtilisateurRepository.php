@@ -142,6 +142,84 @@ final class UtilisateurRepository
     }
 
     /**
+     * Account data needed by the profile page and password change.
+     *
+     * The password hash is included because the service must verify the old
+     * password. The controller only forwards safe fields to the view.
+     *
+     * @return array{
+     *     id: int,
+     *     nom: string,
+     *     email: string,
+     *     mot_de_passe_hash: string,
+     *     role_id: int,
+     *     role: string
+     * }|null
+     */
+    public function trouverParId(int $utilisateurId): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT u.id, u.nom, u.email, u.mot_de_passe_hash, u.role_id,
+                    r.libelle AS role
+             FROM utilisateurs u
+             INNER JOIN roles r ON r.id = u.role_id
+             WHERE u.id = ?',
+            [$utilisateurId]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'nom' => (string) $row['nom'],
+            'email' => (string) $row['email'],
+            'mot_de_passe_hash' => (string) $row['mot_de_passe_hash'],
+            'role_id' => (int) $row['role_id'],
+            'role' => (string) $row['role'],
+        ];
+    }
+
+    /**
+     * Whether an e-mail belongs to another account than $idIgnore.
+     */
+    public function emailExistePourAutre(string $email, int $idIgnore): bool
+    {
+        $row = $this->db->fetchRow(
+            'SELECT id FROM utilisateurs WHERE email = ? AND id <> ?',
+            [$email, $idIgnore]
+        );
+
+        return $row !== null;
+    }
+
+    /**
+     * Update the two fields a user may edit on their own profile.
+     *
+     * role_id, langue_id and every other column are deliberately absent from
+     * this statement: a profile request can never change them.
+     */
+    public function modifierProfil(int $utilisateurId, string $nom, string $email): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET nom = ?, email = ? WHERE id = ?',
+            [$nom, $email, $utilisateurId]
+        );
+    }
+
+    /**
+     * Replace the password hash of one account.
+     */
+    public function modifierMotDePasse(int $utilisateurId, string $motDePasseHash): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET mot_de_passe_hash = ? WHERE id = ?',
+            [$motDePasseHash, $utilisateurId]
+        );
+    }
+
+    /**
      * Store a failed attempt and, when needed, the temporary lock date.
      */
     public function enregistrerEchecConnexion(int $utilisateurId, int $tentatives, ?string $bloqueJusqua): void

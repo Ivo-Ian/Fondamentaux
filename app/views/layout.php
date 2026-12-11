@@ -103,6 +103,15 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                         <span class="nav-label"><?= app_icon('trash') ?><span>Corbeille</span></span>
                     </a>
                 <?php endif; ?>
+
+                <?php if ($utilisateurConnecte !== null) : ?>
+                    <p class="nav-section">Compte</p>
+                    <a href="<?= app_e($base_url) ?>profil"
+                       class="<?= $pageCourante === 'profil' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'profil' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('user') ?><span>Mon profil</span></span>
+                    </a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-user">

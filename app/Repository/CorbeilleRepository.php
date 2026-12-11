@@ -107,4 +107,56 @@ final class CorbeilleRepository
 
         return $out;
     }
+
+    /**
+     * @return 'ok'|'introuvable'|'reference'
+     */
+    public function supprimerClientDefinitivement(int $id): string
+    {
+        $row = $this->db->fetchRow('SELECT id FROM clients WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        if ($row === null) {
+            return 'introuvable';
+        }
+
+        $refs = $this->db->fetchColumn('SELECT COUNT(*) FROM commandes WHERE client_id = ?', [$id]);
+        if ((int) ($refs[0] ?? 0) > 0) {
+            return 'reference';
+        }
+
+        $stmt = $this->db->runQuery('DELETE FROM clients WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        return $stmt->rowCount() > 0 ? 'ok' : 'introuvable';
+    }
+
+    /**
+     * @return 'ok'|'introuvable'|'reference'
+     */
+    public function supprimerProduitDefinitivement(int $id): string
+    {
+        $row = $this->db->fetchRow('SELECT id FROM produits WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        if ($row === null) {
+            return 'introuvable';
+        }
+
+        $refsCmd = $this->db->fetchColumn('SELECT COUNT(*) FROM lignes_commande WHERE produit_id = ?', [$id]);
+        if ((int) ($refsCmd[0] ?? 0) > 0) {
+            return 'reference';
+        }
+
+        $refsStock = $this->db->fetchColumn('SELECT COUNT(*) FROM mouvements_stock WHERE produit_id = ?', [$id]);
+        if ((int) ($refsStock[0] ?? 0) > 0) {
+            return 'reference';
+        }
+
+        $stmt = $this->db->runQuery('DELETE FROM produits WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        return $stmt->rowCount() > 0 ? 'ok' : 'introuvable';
+    }
+
+    /**
+     * @return 'ok'|'introuvable'
+     */
+    public function supprimerCommandeDefinitivement(int $id): string
+    {
+        $stmt = $this->db->runQuery('DELETE FROM commandes WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        return $stmt->rowCount() > 0 ? 'ok' : 'introuvable';
+    }
 }
