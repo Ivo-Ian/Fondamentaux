@@ -11,12 +11,14 @@ require_once dirname(__DIR__) . '/_helpers.php';
 /** @var list<array{id:int,nom:string,prenom:?string,email:?string,telephone:?string,supprime_le:string}> $clients */
 /** @var list<array{id:int,reference:string,nom:string,categorie_nom:string,prix_unitaire:float,stock:int,supprime_le:string}> $produits */
 /** @var list<array{id:int,client_nom:string,client_prenom:?string,statut:string,date_commande:string,total:float,supprime_le:string}> $commandes */
+/** @var bool $est_admin */
 /** @var string|null $message */
 /** @var string|null $erreur */
 
 $listeClients = isset($clients) && is_array($clients) ? $clients : [];
 $listeProduits = isset($produits) && is_array($produits) ? $produits : [];
 $listeCommandes = isset($commandes) && is_array($commandes) ? $commandes : [];
+$estAdmin = isset($est_admin) && $est_admin === true;
 $totalSupprimes = count($listeClients) + count($listeProduits) + count($listeCommandes);
 
 $formaterDate = static function (?string $valeur): string {
@@ -61,6 +63,14 @@ ob_start();
             form.addEventListener('submit', function (event) {
                 var libelle = form.getAttribute('data-libelle') || 'cet élément';
                 if (!window.confirm('Restaurer « ' + libelle + ' » ?')) {
+                    event.preventDefault();
+                }
+            });
+        });
+        document.querySelectorAll('.js-hard-delete-item').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var libelle = form.getAttribute('data-libelle') || 'cet élément';
+                if (!window.confirm('Action irréversible : supprimer définitivement « ' + libelle + ' » ?')) {
                     event.preventDefault();
                 }
             });
@@ -154,6 +164,16 @@ ob_start();
                                         <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
                                         <button type="submit" class="btn btn-primary btn-sm">Restaurer</button>
                                     </form>
+                                    <?php if ($estAdmin) : ?>
+                                        <form class="js-hard-delete-item"
+                                              method="post"
+                                              action="<?= app_e($base_url) ?>corbeille/commandes/<?= app_e((string) $cmd['id']) ?>/supprimer-definitivement"
+                                              data-libelle="<?= app_e($numero) ?>"
+                                              style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -200,6 +220,16 @@ ob_start();
                                         <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
                                         <button type="submit" class="btn btn-primary btn-sm">Restaurer</button>
                                     </form>
+                                    <?php if ($estAdmin) : ?>
+                                        <form class="js-hard-delete-item"
+                                              method="post"
+                                              action="<?= app_e($base_url) ?>corbeille/produits/<?= app_e((string) $prod['id']) ?>/supprimer-definitivement"
+                                              data-libelle="<?= app_e($prod['nom']) ?>"
+                                              style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -243,6 +273,16 @@ ob_start();
                                         <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
                                         <button type="submit" class="btn btn-primary btn-sm">Restaurer</button>
                                     </form>
+                                    <?php if ($estAdmin) : ?>
+                                        <form class="js-hard-delete-item"
+                                              method="post"
+                                              action="<?= app_e($base_url) ?>corbeille/clients/<?= app_e((string) $cl['id']) ?>/supprimer-definitivement"
+                                              data-libelle="<?= app_e($nomComplet) ?>"
+                                              style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

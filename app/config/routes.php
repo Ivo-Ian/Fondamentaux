@@ -15,9 +15,11 @@ use App\Controller\ConnexionController;
 use App\Controller\CorbeilleController;
 use App\Controller\HomeController;
 use App\Controller\InscriptionController;
+use App\Controller\MotDePasseOublieController;
 use App\Controller\PostController;
 use App\Controller\ProduitController;
 use App\Controller\ProfilController;
+use App\Controller\ReinitialisationController;
 use App\Controller\StockController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -34,6 +36,11 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/connexion', [ConnexionController::class, 'afficherFormulaire']);
         $router->post('/connexion', [ConnexionController::class, 'traiterConnexion']);
         $router->post('/deconnexion', [ConnexionController::class, 'deconnecter']);
+
+        $router->get('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'afficherFormulaire']);
+        $router->post('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'envoyerLien']);
+        $router->get('/reinitialisation/@jeton:[a-f0-9]{64}', [ReinitialisationController::class, 'afficherFormulaire']);
+        $router->post('/reinitialisation/@jeton:[a-f0-9]{64}', [ReinitialisationController::class, 'reinitialiser']);
 
         $router->get('/profil', [ProfilController::class, 'afficher']);
         $router->post('/profil', [ProfilController::class, 'modifier']);

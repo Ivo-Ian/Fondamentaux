@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS commandes;
 DROP TABLE IF EXISTS produits;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS demandes_reinitialisation;
 DROP TABLE IF EXISTS reinitialisations_mdp;
 DROP TABLE IF EXISTS utilisateurs;
 DROP TABLE IF EXISTS types_action;
@@ -85,6 +86,20 @@ CREATE TABLE reinitialisations_mdp (
     cree_le        TEXT    NOT NULL,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
+
+CREATE INDEX idx_reinitialisations_mdp_utilisateur ON reinitialisations_mdp(utilisateur_id);
+
+-- Limitation des demandes : seuls des hachages sont stockés (anti-énumération).
+CREATE TABLE demandes_reinitialisation (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT    NOT NULL,
+    ip_hash    TEXT    NOT NULL,
+    cree_le    TEXT    NOT NULL
+);
+
+CREATE INDEX idx_demandes_reinitialisation_email ON demandes_reinitialisation(email_hash, cree_le);
+
+CREATE INDEX idx_demandes_reinitialisation_ip ON demandes_reinitialisation(ip_hash, cree_le);
 
 -- ---------------------------------------------------------------------
 -- 3. CLIENTS (supprime_le : suppression logique / corbeille)

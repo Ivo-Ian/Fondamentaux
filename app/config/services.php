@@ -14,6 +14,8 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
+use App\Service\LogMailer;
+use App\Service\Mailer;
 use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
@@ -118,6 +120,8 @@ $container = $container->addRule('*', [
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+// E-mail boundary: swap LogMailer for a real SMTP mailer later.
+$container = $container->addRule(Mailer::class, ['instanceOf' => LogMailer::class]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }

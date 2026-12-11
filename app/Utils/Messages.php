@@ -38,6 +38,12 @@ final class Messages
     public const ANCIEN_MOT_DE_PASSE_INCORRECT = "L'ancien mot de passe est incorrect.";
     public const NOUVEAU_MOT_DE_PASSE_IDENTIQUE = 'Le nouveau mot de passe doit être différent de l’ancien.';
 
+    // Mot de passe oublié / réinitialisation
+    public const MOT_DE_PASSE_OUBLIE_DEMANDE = 'Si ce compte existe, un lien de réinitialisation vient d’être envoyé.';
+    public const MOT_DE_PASSE_OUBLIE_TROP_DE_DEMANDES = 'Trop de demandes. Merci de patienter quelques minutes avant de réessayer.';
+    public const REINITIALISATION_JETON_INVALIDE = 'Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.';
+    public const REINITIALISATION_SUCCES = 'Mot de passe réinitialisé. Vous pouvez maintenant vous connecter.';
+
     // Sécurité transversale
     public const CSRF_INVALIDE = 'Le formulaire a expiré ou est invalide. Merci de réessayer.';
     public const ACCES_REFUSE = "Vous n'avez pas les droits nécessaires pour effectuer cette action.";

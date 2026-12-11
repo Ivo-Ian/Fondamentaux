@@ -229,3 +229,67 @@
     background: var(--surface);
     font-size: .85rem;
 }
+
+/* =========================================================================
+   Thème mature (ardoise & blanc, sans tons crème)
+   ========================================================================= */
+:root {
+    --paper: #f1f5f9;
+    --paper-2: #e2e8f0;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-soft: #f1f5f9;
+    --brand: #1e3a5f;
+    --brand-dark: #0f2a23;
+    --brand-soft: #e0e7ff;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --warning: #b45309;
+    --warning-soft: #fef3c7;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --info: #1d4ed8;
+    --info-soft: #dbeafe;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .05);
+    --shadow-lg: 0 20px 48px rgba(15, 23, 42, .18);
+    --font-title: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.topbar {
+    background: rgba(255, 255, 255, .92);
+}
+
+.sidebar {
+    color: #e2e8f0;
+}
+
+.nav a {
+    color: #cbd5e1;
+}
+
+.nav a:hover,
+.nav a.is-active {
+    background: rgba(255, 255, 255, .1);
+    color: #ffffff;
+}
+
+.nav-section {
+    color: #94a3b8;
+}
+
+.sidebar-user .logout-form button.logout {
+    color: #94a3b8;
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.015em;
+}
+
