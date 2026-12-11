@@ -30,6 +30,14 @@ final class Messages
     public const CONNEXION_BLOQUEE = 'Trop de tentatives échouées. Réessayez dans quelques minutes.';
     public const DECONNEXION_SUCCES = 'Vous êtes déconnecté.';
 
+    // Profil
+    public const PROFIL_MIS_A_JOUR = 'Profil mis à jour.';
+    public const MOT_DE_PASSE_MODIFIE = 'Mot de passe modifié.';
+    public const UTILISATEUR_INTROUVABLE = 'Utilisateur introuvable.';
+    public const ANCIEN_MOT_DE_PASSE_REQUIS = "L'ancien mot de passe est obligatoire.";
+    public const ANCIEN_MOT_DE_PASSE_INCORRECT = "L'ancien mot de passe est incorrect.";
+    public const NOUVEAU_MOT_DE_PASSE_IDENTIQUE = 'Le nouveau mot de passe doit être différent de l’ancien.';
+
     // Sécurité transversale
     public const CSRF_INVALIDE = 'Le formulaire a expiré ou est invalide. Merci de réessayer.';
     public const ACCES_REFUSE = "Vous n'avez pas les droits nécessaires pour effectuer cette action.";
@@ -110,4 +118,11 @@ final class Messages
     public const COMMANDE_SUPPRESSION_REFUSEE = 'Seule une commande annulée ou livrée peut être supprimée.';
     public const COMMANDE_DEJA_SUPPRIMEE = 'Cette commande est déjà supprimée.';
     public const COMMANDE_NON_SUPPRIMEE = "Cette commande n'est pas supprimée.";
+
+    // Corbeille (suppression définitive réservée aux administrateurs)
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_CLIENT = 'Client supprimé définitivement.';
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_PRODUIT = 'Produit supprimé définitivement.';
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_COMMANDE = 'Commande supprimée définitivement.';
+    public const CORBEILLE_SUPPRESSION_BLOQUEE_CLIENT = 'Impossible de supprimer définitivement ce client : des commandes y sont encore rattachées.';
+    public const CORBEILLE_SUPPRESSION_BLOQUEE_PRODUIT = 'Impossible de supprimer définitivement ce produit : il est référencé par une commande ou un mouvement de stock.';
 }

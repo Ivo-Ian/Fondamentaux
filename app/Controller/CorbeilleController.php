@@ -65,6 +65,7 @@ final class CorbeilleController
             'clients' => $this->corbeille->listerClientsSupprimes(),
             'produits' => $this->corbeille->listerProduitsSupprimes(),
             'commandes' => $this->corbeille->listerCommandesSupprimees(),
+            'est_admin' => $this->estAdmin(),
             'message' => $this->consommerFlash('flash_success'),
             'erreur' => $this->consommerFlash('flash_error'),
             'csrf_token' => $this->csrf->token($this->session),
@@ -122,6 +123,65 @@ final class CorbeilleController
         $this->app->redirect('/corbeille');
     }
 
+    /**
+     * @param string|int $id
+     */
+    public function supprimerDefinitivement(string $entite, $id): void
+    {
+        if (!$this->exigerAdmin()) {
+            return;
+        }
+
+        $donnees = $this->app->request()->data->getData();
+        $jeton = isset($donnees['csrf_token']) && is_string($donnees['csrf_token']) ? $donnees['csrf_token'] : '';
+        if (!$this->csrf->verifier($this->session, $jeton)) {
+            $this->app->halt(403, Messages::CSRF_INVALIDE);
+            return;
+        }
+
+        $entiteId = (int) $id;
+        if ($entiteId <= 0) {
+            $this->app->halt(404);
+            return;
+        }
+
+        if ($entite === 'clients') {
+            $res = $this->corbeille->supprimerClientDefinitivement($entiteId);
+            if ($res === 'introuvable') {
+                $this->app->halt(404, Messages::CLIENT_INTROUVABLE);
+                return;
+            }
+            if ($res === 'reference') {
+                $this->session->set('flash_error', Messages::CORBEILLE_SUPPRESSION_BLOQUEE_CLIENT);
+            } else {
+                $this->session->set('flash_success', Messages::CORBEILLE_SUPPRESSION_DEFINITIVE_CLIENT);
+            }
+        } elseif ($entite === 'produits') {
+            $res = $this->corbeille->supprimerProduitDefinitivement($entiteId);
+            if ($res === 'introuvable') {
+                $this->app->halt(404, Messages::PRODUIT_INTROUVABLE);
+                return;
+            }
+            if ($res === 'reference') {
+                $this->session->set('flash_error', Messages::CORBEILLE_SUPPRESSION_BLOQUEE_PRODUIT);
+            } else {
+                $this->session->set('flash_success', Messages::CORBEILLE_SUPPRESSION_DEFINITIVE_PRODUIT);
+            }
+        } elseif ($entite === 'commandes') {
+            $res = $this->corbeille->supprimerCommandeDefinitivement($entiteId);
+            if ($res === 'introuvable') {
+                $this->app->halt(404, Messages::COMMANDE_INTROUVABLE);
+                return;
+            }
+            $this->session->set('flash_success', Messages::CORBEILLE_SUPPRESSION_DEFINITIVE_COMMANDE);
+        } else {
+            $this->app->halt(404);
+            return;
+        }
+
+        $this->app->redirect('/corbeille');
+    }
+
     private function exigerGestionnaireOuAdmin(): bool
     {
         $utilisateur = $this->session->get('utilisateur');
@@ -137,6 +197,32 @@ final class CorbeilleController
         }
 
         return true;
+    }
+
+    private function exigerAdmin(): bool
+    {
+        $utilisateur = $this->session->get('utilisateur');
+        if (!is_array($utilisateur)) {
+            $this->app->redirect('/connexion');
+            return false;
+        }
+
+        if (!$this->estAdmin()) {
+            $this->app->halt(403, Messages::ACCES_REFUSE);
+            return false;
+        }
+
+        return true;
+    }
+
+    private function estAdmin(): bool
+    {
+        $utilisateur = $this->session->get('utilisateur');
+        $role = is_array($utilisateur) && isset($utilisateur['role']) && is_string($utilisateur['role'])
+            ? $utilisateur['role']
+            : '';
+
+        return $role === 'administrateur';
     }
 
     private function consommerFlash(string $cle): ?string

@@ -17,6 +17,7 @@ use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
 use App\Controller\ProduitController;
+use App\Controller\ProfilController;
 use App\Controller\StockController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -33,6 +34,10 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/connexion', [ConnexionController::class, 'afficherFormulaire']);
         $router->post('/connexion', [ConnexionController::class, 'traiterConnexion']);
         $router->post('/deconnexion', [ConnexionController::class, 'deconnecter']);
+
+        $router->get('/profil', [ProfilController::class, 'afficher']);
+        $router->post('/profil', [ProfilController::class, 'modifier']);
+        $router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
 
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
@@ -74,6 +79,7 @@ $router->group('', function (Router $router) use ($config) {
 
         $router->get('/corbeille', [CorbeilleController::class, 'index']);
         $router->post('/corbeille/@entite:[a-z]+/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
+        $router->post('/corbeille/@entite:[a-z]+/@id:[0-9]+/supprimer-definitivement', [CorbeilleController::class, 'supprimerDefinitivement']);
 
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);
