@@ -70,6 +70,7 @@ final class Messages
     public const PRODUIT_CREE = 'Produit créé.';
     public const PRODUIT_MODIFIE = 'Produit modifié.';
     public const PRODUIT_SUPPRIME = 'Produit supprimé.';
+    public const PRODUIT_RESTAURE = 'Produit restauré.';
 
     // Clients
     public const CLIENT_NOM_REQUIS = 'Le nom du client est obligatoire.';

@@ -12,6 +12,7 @@ use App\Controller\ClientController;
 use App\Controller\CategorieController;
 use App\Controller\CommandeController;
 use App\Controller\ConnexionController;
+use App\Controller\CorbeilleController;
 use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
@@ -50,6 +51,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'afficherFormulaireModification']);
         $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
         $router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimer']);
+        $router->post('/clients/@id:[0-9]+/restaurer', [ClientController::class, 'restaurer']);
 
         $router->get('/produits', [ProduitController::class, 'lister']);
         $router->get('/produits/nouveau', [ProduitController::class, 'afficherFormulaireCreation']);
@@ -57,6 +59,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'afficherFormulaireModification']);
         $router->post('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'modifier']);
         $router->post('/produits/@id:[0-9]+/supprimer', [ProduitController::class, 'supprimer']);
+        $router->post('/produits/@id:[0-9]+/restaurer', [ProduitController::class, 'restaurer']);
 
         $router->get('/stock', [StockController::class, 'index']);
         $router->post('/stock/@id:[0-9]+/ajuster', [StockController::class, 'ajuster']);
@@ -68,6 +71,9 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/commandes/@id:[0-9]+/statut', [CommandeController::class, 'changerStatut']);
         $router->post('/commandes/@id:[0-9]+/supprimer', [CommandeController::class, 'supprimer']);
         $router->post('/commandes/@id:[0-9]+/restaurer', [CommandeController::class, 'restaurer']);
+
+        $router->get('/corbeille', [CorbeilleController::class, 'index']);
+        $router->post('/corbeille/@entite:[a-z]+/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
 
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);

@@ -95,6 +95,14 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                    <?= $pageCourante === 'commandes' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
                 </a>
+                <?php if (in_array($roleUtilisateur, ['gestionnaire', 'administrateur'], true)) : ?>
+                    <p class="nav-section">Suivi</p>
+                    <a href="<?= app_e($base_url) ?>corbeille"
+                       class="<?= $pageCourante === 'corbeille' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'corbeille' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('trash') ?><span>Corbeille</span></span>
+                    </a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-user">
