@@ -55,6 +55,11 @@ final class HomeController
 
         $role = isset($utilisateur['role']) && is_string($utilisateur['role']) ? $utilisateur['role'] : '';
 
+        if ($role === 'utilisateur') {
+            $this->app->redirect('/commandes/nouvelle');
+            return;
+        }
+
         $this->app->render('accueil/index', [
             'page' => 'accueil',
             'utilisateur' => $utilisateur,
