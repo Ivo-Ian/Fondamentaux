@@ -166,6 +166,15 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
             </header>
 
             <main class="content" id="contenu">
+                <?php if ($utilisateurConnecte !== null && ($utilisateurConnecte['email_verifie'] ?? true) !== true) : ?>
+                    <div class="alert alert-warning" role="status" style="margin-bottom: 16px;">
+                        <span class="alert-icon" aria-hidden="true"><?= app_icon('alert', 13) ?></span>
+                        <div>
+                            Votre adresse e-mail n'est pas vérifiée : les actions d'écriture sont bloquées.
+                            <a href="<?= app_e($base_url) ?>verification-email">Gérer la vérification</a>.
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <?= $body ?? '' ?>
             </main>
         </div>
