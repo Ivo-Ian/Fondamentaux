@@ -92,7 +92,10 @@ final class HomeController
             'page' => 'accueil',
             'utilisateur' => $utilisateur,
             'indicateurs' => $this->tableauDeBord->indicateurs($dateDebut, $dateFin),
+            'alertes' => $this->tableauDeBord->alertes(),
             'evolution' => $this->tableauDeBord->evolutionCommandes($dateDebut, $dateFin, $granularite),
+            'repartition_statuts' => $this->tableauDeBord->repartitionStatuts($dateDebut, $dateFin),
+            'top_produits' => $this->tableauDeBord->topProduits($dateDebut, $dateFin, 5),
             'commandes_recentes' => $this->tableauDeBord->commandesRecentes($dateDebut, $dateFin, 5),
             'filtres' => [
                 'periode' => $periode,

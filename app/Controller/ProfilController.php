@@ -86,11 +86,19 @@ final class ProfilController
             return;
         }
 
-        $resultat = $this->service->modifierProfil($utilisateurId, $donnees);
+        $resultat = $this->service->modifierProfil($utilisateurId, $donnees, $this->adresseIp());
 
         if ($resultat['ok'] && $resultat['profil'] !== null) {
+            // The returned profile still has the current address while a new
+            // one waits for confirmation, so copying it never exposes an
+            // unverified e-mail in the session.
             $this->mettreAJourSession($resultat['profil']);
-            $this->session->set('flash_success', Messages::PROFIL_MIS_A_JOUR);
+            $this->session->set(
+                'flash_success',
+                $resultat['email_en_attente']
+                    ? Messages::VERIFICATION_EMAIL_ENVOYEE_NOUVELLE_ADRESSE
+                    : Messages::PROFIL_MIS_A_JOUR
+            );
             $this->app->redirect('/profil');
             return;
         }
@@ -183,7 +191,7 @@ final class ProfilController
     /**
      * Render the page with only the fields the view needs.
      *
-     * @param array{id: int, nom: string, email: string, role_id: int, role: string, mot_de_passe_hash?: string} $profil
+     * @param array{id: int, nom: string, email: string, role_id: int, role: string, mot_de_passe_hash?: string, email_verifie_le?: string|null} $profil
      * @param array<string, string> $erreurs
      * @param array<string, string> $erreursMotDePasse
      * @param array<string, string> $valeurs
@@ -196,6 +204,8 @@ final class ProfilController
         ?string $message = null,
         ?string $erreur = null
     ): void {
+        $etat = $this->service->etatVerificationEmail($profil['id']);
+
         $this->app->render('profil/index', [
             'page' => 'profil',
             'profil' => [
@@ -203,7 +213,9 @@ final class ProfilController
                 'nom' => $profil['nom'],
                 'email' => $profil['email'],
                 'role' => $profil['role'],
+                'email_verifie' => $etat['verifie'],
             ],
+            'email_en_attente' => $etat['en_attente'],
             'valeurs' => [
                 'nom' => $valeurs['nom'] ?? $profil['nom'],
                 'email' => $valeurs['email'] ?? $profil['email'],
@@ -214,6 +226,14 @@ final class ProfilController
             'erreur' => $erreur,
             'csrf_token' => $this->csrf->token($this->session),
         ]);
+    }
+
+    private function adresseIp(): string
+    {
+        $request = $this->app->request();
+        $ip = isset($request->ip) ? $request->ip : '';
+
+        return is_string($ip) ? $ip : '';
     }
 
     private function consommerFlash(string $cle): ?string
