@@ -17,14 +17,14 @@ Légende : `[x]` déjà présent dans le code · `[ ]` à faire.
 
 Déjà en place :
 
-- [x] Connexion / inscription / déconnexion, mot de passe haché, verrouillage après échecs
-- [x] Profil : modification du nom et de l'e-mail, changement de mot de passe avec l'ancien
-- [x] CRUD clients, catégories, produits, stock, commandes
-- [x] Suppression logique (`supprime_le`), corbeille, restauration, suppression définitive
-- [x] CSRF sur les formulaires, requêtes SQL paramétrées, échappement des vues
-- [x] Transitions de statut de commande contrôlées (`CommandeValidator::TRANSITIONS_AUTORISEES`)
-- [x] Remise en stock à l'annulation d'une commande
-- [x] Tests PHPUnit des modules existants
+- [X] Connexion / inscription / déconnexion, mot de passe haché, verrouillage après échecs
+- [X] Profil : modification du nom et de l'e-mail, changement de mot de passe avec l'ancien
+- [X] CRUD clients, catégories, produits, stock, commandes
+- [X] Suppression logique (`supprime_le`), corbeille, restauration, suppression définitive
+- [X] CSRF sur les formulaires, requêtes SQL paramétrées, échappement des vues
+- [X] Transitions de statut de commande contrôlées (`CommandeValidator::TRANSITIONS_AUTORISEES`)
+- [X] Remise en stock à l'annulation d'une commande
+- [X] Tests PHPUnit des modules existants
 
 Tables présentes dans `database/papeterie_simple.sql` mais **inutilisées par le code** :
 
@@ -39,18 +39,18 @@ Tables présentes dans `database/papeterie_simple.sql` mais **inutilisées par l
 ## 1. Corrections préalables (avant le niveau 3)
 
 - [ ] **Statut de commande : rôle manquant.** `CommandeController::changerStatut()` ne vérifie
-      que « connecté », pas le rôle. Un simple `utilisateur` peut changer un statut en connaissant
-      l'URL. Ajouter `exigerRole(['gestionnaire', 'administrateur'])` et un test 403.
+  que « connecté », pas le rôle. Un simple `utilisateur` peut changer un statut en connaissant
+  l'URL. Ajouter `exigerRole(['gestionnaire', 'administrateur'])` et un test 403.
 - [ ] **Profil fragile.** Vérifier avec un test : nom/e-mail modifiés, e-mail déjà pris refusé,
-      mot de passe refusé si l'ancien est faux, rôle jamais modifiable depuis le formulaire.
+  mot de passe refusé si l'ancien est faux, rôle jamais modifiable depuis le formulaire.
 - [ ] **Suppression logique fragile.** Vérifier les 3 entités (clients, produits, commandes) :
-      disparition de la liste, restauration, suppression définitive bloquée si références.
+  disparition de la liste, restauration, suppression définitive bloquée si références.
 - [ ] **Scripts de base.** Le document demande `schema.sql` et `seed.sql` : le dépôt a
-      `database/papeterie_simple.sql` et `database/seed.sql`. Décider de garder ces noms et le
-      documenter dans le README (ou fournir des copies nommées `schema.sql` / `seed.sql`).
+  `database/papeterie_simple.sql` et `database/seed.sql`. Décider de garder ces noms et le
+  documenter dans le README (ou fournir des copies nommées `schema.sql` / `seed.sql`).
 - [ ] **README** : installation, lancement, comptes de démo, **méthode d'envoi des e-mails**.
 - [ ] **Base de travail** : vérifier que `papeterie.db` / `database.sqlite` correspond bien au
-      schéma et au seed actuels (le refaire si le schéma a changé).
+  schéma et au seed actuels (le refaire si le schéma a changé).
 - [ ] **Nettoyage Git** : pas de `.env`, de base SQLite générée, ni de log dans les commits.
 - [ ] **Baseline** : `composer check` (PHPUnit + PHPStan 8) doit passer avant d'ajouter du code.
 
@@ -60,30 +60,30 @@ Tables présentes dans `database/papeterie_simple.sql` mais **inutilisées par l
 
 ### 2.1 Décisions à prendre (et à justifier dans le document)
 
-- [x] Durée du jeton : **60 minutes** (suffisant pour cliquer, court pour limiter le risque).
-- [x] Stockage : **haché SHA-256** dans `reinitialisations_mdp.jeton_hash` (déjà nommé ainsi).
-      Le jeton en clair n'existe que dans le lien envoyé. Une fuite de base ne réutilise rien.
-- [x] Usage unique : `utilise_le` renseigné à l'emploi + tous les autres jetons de l'utilisateur
-      invalidés après changement.
-- [x] Envoi : **simulé** dans un fichier de log (pas de SMTP dans le projet). Prévoir une
-      interface `Mailer` pour brancher un vrai envoi plus tard.
-- [x] Message identique que le compte existe ou non (anti-énumération).
+- [X] Durée du jeton : **60 minutes** (suffisant pour cliquer, court pour limiter le risque).
+- [X] Stockage : **haché SHA-256** dans `reinitialisations_mdp.jeton_hash` (déjà nommé ainsi).
+  Le jeton en clair n'existe que dans le lien envoyé. Une fuite de base ne réutilise rien.
+- [X] Usage unique : `utilise_le` renseigné à l'emploi + tous les autres jetons de l'utilisateur
+  invalidés après changement.
+- [X] Envoi : **simulé** dans un fichier de log (pas de SMTP dans le projet). Prévoir une
+  interface `Mailer` pour brancher un vrai envoi plus tard.
+- [X] Message identique que le compte existe ou non (anti-énumération).
 
 ### 2.2 Fichiers à créer
 
-| Fichier | Rôle |
-|---|---|
-| `app/Repository/ReinitialisationRepository.php` | Seul fichier SQL sur `reinitialisations_mdp` (+ table de limitation) |
-| `app/Service/MotDePasseOublieService.php` | Demander / valider / réinitialiser |
-| `app/Utils/ReinitialisationValidator.php` | Valider le nouveau mot de passe (réutiliser `InscriptionValidator`) |
-| `app/Service/Mailer.php` (+ `app/Service/LogMailer.php`) | Envoi simulé dans `app/log/mails/AAAA-MM-JJ.log` |
-| `app/Controller/MotDePasseOublieController.php` | `GET/POST /mot-de-passe-oublie` |
-| `app/Controller/ReinitialisationController.php` | `GET/POST /reinitialisation/@jeton:[a-f0-9]{64}` |
-| `app/views/mot_de_passe_oublie/index.php` | Formulaire e-mail |
-| `app/views/reinitialisation/index.php` | Formulaire nouveau mot de passe |
-| `app/Utils/Messages.php` (ajout) | Textes centralisés |
-| `app/config/routes.php` (ajout) | 4 routes |
-| `tests/Unit/MotDePasseOublieTest.php` | Tests service + jetons |
+| Fichier                                                      | Rôle                                                                  |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `app/Repository/ReinitialisationRepository.php`            | Seul fichier SQL sur `reinitialisations_mdp` (+ table de limitation) |
+| `app/Service/MotDePasseOublieService.php`                  | Demander / valider / réinitialiser                                    |
+| `app/Utils/ReinitialisationValidator.php`                  | Valider le nouveau mot de passe (réutiliser `InscriptionValidator`) |
+| `app/Service/Mailer.php` (+ `app/Service/LogMailer.php`) | Envoi simulé dans `app/log/mails/AAAA-MM-JJ.log`                    |
+| `app/Controller/MotDePasseOublieController.php`            | `GET/POST /mot-de-passe-oublie`                                      |
+| `app/Controller/ReinitialisationController.php`            | `GET/POST /reinitialisation/@jeton:[a-f0-9]{64}`                     |
+| `app/views/mot_de_passe_oublie/index.php`                  | Formulaire e-mail                                                      |
+| `app/views/reinitialisation/index.php`                     | Formulaire nouveau mot de passe                                        |
+| `app/Utils/Messages.php` (ajout)                           | Textes centralisés                                                    |
+| `app/config/routes.php` (ajout)                            | 4 routes                                                               |
+| `tests/Unit/MotDePasseOublieTest.php`                      | Tests service + jetons                                                 |
 
 ### 2.3 Méthodes du dépôt
 
@@ -106,11 +106,11 @@ pour une adresse inconnue sans révéler si elle existe. Décider et documenter.
 - [ ] Jeton : `bin2hex(random_bytes(32))` ; stocker `hash('sha256', $jeton)`.
 - [ ] Lien : `base_url . 'reinitialisation/' . $jeton`.
 - [ ] Réinit : jeton valide + non expiré + non utilisé ; valider la force du mot de passe ;
-      hacher avec `PasswordHasher` ; transaction (mot de passe + `utilise_le` + invalidation) ;
-      journaliser ; rediriger vers `/connexion`.
+  hacher avec `PasswordHasher` ; transaction (mot de passe + `utilise_le` + invalidation) ;
+  journaliser ; rediriger vers `/connexion`.
 - [ ] CSRF sur les deux formulaires.
 - [ ] Ne jamais écrire le mot de passe ni le jeton en clair dans les logs (sauf le lien simulé,
-      qui est le but du fichier de log : le protéger/ignorer dans Git).
+  qui est le but du fichier de log : le protéger/ignorer dans Git).
 
 ### 2.5 Tests
 
@@ -128,8 +128,8 @@ pour une adresse inconnue sans révéler si elle existe. Décider et documenter.
 ### 3.1 Décisions
 
 - [ ] **Règle d'accès avant vérification** (à trancher et justifier) : recommandé
-      « connexion autorisée, actions d'écriture bloquées, bandeau + renvoi du lien ».
-      Évite de bloquer l'utilisateur si l'e-mail n'arrive pas, tout en limitant l'abus.
+  « connexion autorisée, actions d'écriture bloquées, bandeau + renvoi du lien ».
+  Évite de bloquer l'utilisateur si l'e-mail n'arrive pas, tout en limitant l'abus.
 - [ ] Durée du jeton : 24 h (à justifier).
 - [ ] Jeton haché, usage unique, renvoi limité (même limiteur que le mot de passe oublié).
 
@@ -157,23 +157,23 @@ CREATE INDEX idx_verifications_email_utilisateur ON verifications_email(utilisat
 
 ### 3.3 Fichiers à créer
 
-| Fichier | Rôle |
-|---|---|
-| `app/Repository/VerificationEmailRepository.php` | SQL sur `verifications_email` |
-| `app/Service/VerificationEmailService.php` | Envoyer / renvoyer / confirmer / changer d'e-mail |
-| `app/Controller/VerificationEmailController.php` | `GET /verification-email/@jeton`, `POST /verification-email/renvoyer` |
-| `app/Middleware/EmailVerifieMiddleware.php` (ou helper) | Bloquer les écritures si non vérifié |
-| `app/views/verification_email/index.php` | Message + renvoi |
-| `app/views/profil/index.php` (modif) | Bandeau + changement d'e-mail en attente |
-| `tests/Unit/VerificationEmailTest.php` | Tests |
+| Fichier                                                   | Rôle                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `app/Repository/VerificationEmailRepository.php`        | SQL sur `verifications_email`                                           |
+| `app/Service/VerificationEmailService.php`              | Envoyer / renvoyer / confirmer / changer d'e-mail                         |
+| `app/Controller/VerificationEmailController.php`        | `GET /verification-email/@jeton`, `POST /verification-email/renvoyer` |
+| `app/Middleware/EmailVerifieMiddleware.php` (ou helper) | Bloquer les écritures si non vérifié                                   |
+| `app/views/verification_email/index.php`                | Message + renvoi                                                          |
+| `app/views/profil/index.php` (modif)                    | Bandeau + changement d'e-mail en attente                                  |
+| `tests/Unit/VerificationEmailTest.php`                  | Tests                                                                     |
 
 ### 3.4 Règles
 
 - [ ] À l'inscription : créer le compte (`email_verifie_le = NULL`) puis envoyer le lien.
 - [ ] Confirmation : `UPDATE utilisateurs SET email_verifie_le = ? WHERE id = ?` + `utilise_le`.
 - [ ] Changement d'e-mail : **ne pas** modifier `utilisateurs.email` tout de suite. Créer une
-      vérification pour la nouvelle adresse ; l'ancienne reste active. À la confirmation :
-      remplacer l'e-mail, mettre `email_verifie_le = maintenant`, invalider les autres jetons.
+  vérification pour la nouvelle adresse ; l'ancienne reste active. À la confirmation :
+  remplacer l'e-mail, mettre `email_verifie_le = maintenant`, invalider les autres jetons.
 - [ ] Refuser une nouvelle adresse déjà utilisée par un autre compte.
 - [ ] Renvoi limité ; message neutre.
 - [ ] CSRF sur le renvoi et le changement d'e-mail.
@@ -192,20 +192,20 @@ CREATE INDEX idx_verifications_email_utilisateur ON verifications_email(utilisat
 
 ### 4.1 Socle
 
-| Fichier | Rôle |
-|---|---|
-| `app/Repository/JournalRepository.php` | Seul fichier SQL sur `journal_actions` |
-| `app/Service/JournalService.php` | `enregistrer(type, entite, entiteId, utilisateurId, details)` |
-| `app/Controller/AdminJournalController.php` | `GET /admin/journal` (filtres + pagination) |
-| `app/Middleware/AdminMiddleware.php` | Réserver `/admin/*` à `administrateur` (403 sinon) |
-| `app/views/admin/journal/index.php` | Tableau paginé |
-| `tests/Unit/JournalTest.php` | Tests |
+| Fichier                                       | Rôle                                                           |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `app/Repository/JournalRepository.php`      | Seul fichier SQL sur `journal_actions`                        |
+| `app/Service/JournalService.php`            | `enregistrer(type, entite, entiteId, utilisateurId, details)` |
+| `app/Controller/AdminJournalController.php` | `GET /admin/journal` (filtres + pagination)                   |
+| `app/Middleware/AdminMiddleware.php`        | Réserver `/admin/*` à `administrateur` (403 sinon)        |
+| `app/views/admin/journal/index.php`         | Tableau paginé                                                 |
+| `tests/Unit/JournalTest.php`                | Tests                                                           |
 
 - [ ] Compléter `types_action` : `connexion_echouee`, `changement_role`,
-      `reinitialisation_mdp`, `verification_email` (dans le schéma + le seed + une migration).
+  `reinitialisation_mdp`, `verification_email` (dans le schéma + le seed + une migration).
 - [ ] `details` en JSON contrôlé (`{"champ":"role","ancien":"utilisateur","nouveau":"gestionnaire"}`).
 - [ ] **Jamais** de mot de passe, hash, jeton, e-mail complet ou données personnelles inutiles.
-      Pour une connexion échouée : `utilisateur_id` si connu, sinon NULL, sans adresse e-mail.
+  Pour une connexion échouée : `utilisateur_id` si connu, sinon NULL, sans adresse e-mail.
 
 ### 4.2 Points d'accroche (actions à journaliser)
 
@@ -228,7 +228,7 @@ un rôle. À créer :
 - [ ] `app/views/admin/utilisateurs/index.php`.
 - [ ] Routes `/admin/utilisateurs` (GET) et `/admin/utilisateurs/@id/role` (POST).
 - [ ] Règles : admin seulement ; ne pas se retirer soi-même le dernier rôle admin ; ignorer tout
-      autre champ ; journaliser ancien/nouveau rôle.
+  autre champ ; journaliser ancien/nouveau rôle.
 
 ### 4.4 Écran journal
 
@@ -277,18 +277,18 @@ CREATE INDEX idx_historique_statuts_commande ON historique_statuts_commande(comm
 - [ ] `CommandeRepository::listerHistoriqueStatuts(commandeId)` (jointure sur les libellés).
 - [ ] Appeler à la **création** de commande (ligne initiale : `NULL → en_attente`).
 - [ ] Appeler dans `changerStatutEnTransaction()`, **dans la même transaction** que le statut,
-      le stock et l'annulation.
+  le stock et l'annulation.
 - [ ] Afficher dans `app/views/commandes/detail.php` : date, ancien → nouveau, utilisateur.
 - [ ] État vide : « Aucun changement de statut ».
 
 ### 5.3 Transitions (déjà codées, à recopier dans le document)
 
-| Départ | Ensuite | Rôle autorisé |
-|---|---|---|
-| `en_attente` | `payee`, `annulee` | gestionnaire, administrateur |
-| `payee` | `livree`, `annulee` | gestionnaire, administrateur |
-| `livree` | — | — |
-| `annulee` | — | — |
+| Départ        | Ensuite                 | Rôle autorisé              |
+| -------------- | ----------------------- | ---------------------------- |
+| `en_attente` | `payee`, `annulee`  | gestionnaire, administrateur |
+| `payee`      | `livree`, `annulee` | gestionnaire, administrateur |
+| `livree`     | —                      | —                           |
+| `annulee`    | —                      | —                           |
 
 - [ ] Corriger le contrôle de rôle dans `changerStatut()` (voir section 1).
 - [ ] Vérifier que `annulee` restaure le stock (déjà fait) et que l'historique le note.
@@ -306,14 +306,14 @@ CREATE INDEX idx_historique_statuts_commande ON historique_statuts_commande(comm
 
 ## 6. Étape 5 — Tests de sécurité (à cocher dans le document)
 
-| Test | Attendu | À vérifier |
-|---|---|---|
-| Jeton de réinitialisation expiré | refusé, message clair | [ ] |
-| Jeton déjà utilisé | refusé | [ ] |
-| Demande pour une adresse inconnue | même message | [ ] |
-| Plusieurs demandes rapprochées | limite appliquée | [ ] |
-| `/admin/journal` avec un non-admin | 403 | [ ] |
-| Changement de statut par un utilisateur | refus | [ ] |
+| Test                                    | Attendu                | À vérifier |
+| --------------------------------------- | ---------------------- | ------------ |
+| Jeton de réinitialisation expiré      | refusé, message clair | [ ]          |
+| Jeton déjà utilisé                   | refusé                | [ ]          |
+| Demande pour une adresse inconnue       | même message          | [ ]          |
+| Plusieurs demandes rapprochées         | limite appliquée      | [ ]          |
+| `/admin/journal` avec un non-admin    | 403                    | [ ]          |
+| Changement de statut par un utilisateur | refus                  | [ ]          |
 
 Autres tests à ajouter :
 
@@ -355,14 +355,14 @@ Ces valeurs sont des propositions ; à adapter après le travail réel.
   décourage la création de comptes jetables.
 - **Actions journalisées** :
 
-| Action | Raison |
-|---|---|
-| `connexion_echouee` | détecter une tentative de force brute |
+| Action                             | Raison                                           |
+| ---------------------------------- | ------------------------------------------------ |
+| `connexion_echouee`              | détecter une tentative de force brute           |
 | `suppression` / `restauration` | tracer la disparition/récupération de données |
-| `suppression définitive` | opération irréversible |
-| `changement_role` | élever un privilège est sensible |
-| `reinitialisation_mdp` | prendre le contrôle d'un compte |
-| `verification_email` | prouver l'identité de l'adresse |
+| `suppression définitive`        | opération irréversible                         |
+| `changement_role`                | élever un privilège est sensible               |
+| `reinitialisation_mdp`           | prendre le contrôle d'un compte                 |
+| `verification_email`             | prouver l'identité de l'adresse                 |
 
 - **Transitions** : voir le tableau de la section 5.3.
 

@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/_helpers.php';
 /** @var string $csrf_token */
 /** @var array{id:int,client_id:int,client_nom:string,client_prenom:?string,client_email:?string,client_telephone:?string,utilisateur_id:?int,utilisateur_nom:?string,statut_id:int,statut:string,date_commande:string,note:?string,supprime_le:?string,total:float} $commande */
 /** @var list<array{id:int,commande_id:int,produit_id:int,reference:string,produit_nom:string,quantite:int,prix_unitaire:float,sous_total:float}> $lignes */
+/** @var list<array{id:int,commande_id:int,ancien_statut_id:?int,ancien_statut_libelle:?string,nouveau_statut_id:int,nouveau_statut_libelle:string,utilisateur_id:?int,utilisateur_nom:?string,cree_le:string}> $historique */
 /** @var bool $peut_gerer */
 /** @var string|null $message */
 /** @var string|null $erreur */
@@ -186,6 +187,43 @@ ob_start();
                 </tr>
             </tfoot>
         </table>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom: 18px;">
+    <div class="card-head">
+        <h2>Historique des statuts</h2>
+    </div>
+    <div class="card-body">
+        <?php
+        $listeHistorique = isset($historique) && is_array($historique) ? $historique : [];
+        ?>
+        <?php if ($listeHistorique === []) : ?>
+            <p class="muted" style="margin:0;">Aucun changement de statut.</p>
+        <?php else : ?>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Ancien statut</th>
+                        <th>Nouveau statut</th>
+                        <th>Utilisateur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($listeHistorique as $entree) : ?>
+                        <tr>
+                            <td><?= app_e($formaterDate($entree['cree_le'])) ?></td>
+                            <td><?= app_e($entree['ancien_statut_libelle'] ?? '—') ?></td>
+                            <td>
+                                <strong><?= app_e($entree['nouveau_statut_libelle']) ?></strong>
+                            </td>
+                            <td><?= app_e($entree['utilisateur_nom'] ?? '—') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     </div>
 </section>
 

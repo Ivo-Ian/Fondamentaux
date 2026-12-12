@@ -118,7 +118,8 @@ final class CommandeService
             $statutNettoye,
             function (string $cible, string $actuel): ?string {
                 return $this->validateur->validerStatut($cible, $actuel);
-            }
+            },
+            $utilisateurId
         );
 
         if (!$resultat['ok']) {

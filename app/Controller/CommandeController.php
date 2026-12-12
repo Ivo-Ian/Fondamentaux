@@ -199,6 +199,7 @@ final class CommandeController
             'page' => 'commandes',
             'commande' => $commande,
             'lignes' => $this->depot->listerLignes($commandeId),
+            'historique' => $this->depot->listerHistoriqueStatuts($commandeId),
             'peut_gerer' => $this->estGestionnaireOuAdmin(),
             'message' => $this->consommerFlash('flash_success'),
             'erreur' => $this->consommerFlash('flash_error'),

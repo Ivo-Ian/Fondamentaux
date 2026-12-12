@@ -113,7 +113,6 @@ final class Messages
     public const CLIENT_MODIFIE = 'Client modifié.';
     public const CLIENT_SUPPRIME = 'Client supprimé.';
     public const CLIENT_RESTORE = 'Client restauré.';
-    public const PRODUIT_RESTAURE = 'Produit restauré.';
 
     // Corbeille
     public const CORBEILLE_INTROUVABLE = 'Cet élément est introuvable dans la corbeille.';
@@ -127,7 +126,6 @@ final class Messages
     public const CORBEILLE_PRODUIT_AVEC_LIGNES = 'Suppression définitive impossible : ce produit figure dans des lignes de commande.';
 
     // Utilisateurs / rôles (administration)
-    public const UTILISATEUR_INTROUVABLE = 'Utilisateur introuvable.';
     public const ROLE_INVALIDE = 'Le rôle sélectionné n’existe pas.';
     public const ROLE_INCHANGE = 'Cet utilisateur a déjà ce rôle.';
     public const ROLE_DERNIER_ADMIN = 'Impossible de retirer le rôle administrateur au dernier administrateur.';
