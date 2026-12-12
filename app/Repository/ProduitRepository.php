@@ -249,7 +249,93 @@ final class ProduitRepository
     public function restaurerProduit(int $id): bool
     {
         $stmt = $this->db->runQuery(
-            'UPDATE produits SET supprime_le = NULL WHERE id = ?',
+            'UPDATE produits SET supprime_le = NULL WHERE id = ? AND supprime_le IS NOT NULL',
+            [$id]
+        );
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Soft-deleted products (corbeille), most recently deleted first.
+     *
+     * @return list<array{id: int, reference: string, nom: string, categorie_nom: string, supprime_le: string, nb_lignes: int}>
+     */
+    public function listerProduitsSupprimes(): array
+    {
+        $rows = $this->db->fetchAll(
+            "SELECT p.id, p.reference, p.nom, c.nom AS categorie_nom, p.supprime_le,
+                    (SELECT COUNT(*) FROM lignes_commande l WHERE l.produit_id = p.id) AS nb_lignes
+             FROM produits p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             WHERE p.supprime_le IS NOT NULL
+             ORDER BY p.supprime_le DESC, p.id DESC"
+        );
+
+        $produits = [];
+        foreach ($rows as $row) {
+            $produits[] = [
+                'id' => (int) $row['id'],
+                'reference' => (string) $row['reference'],
+                'nom' => (string) $row['nom'],
+                'categorie_nom' => (string) $row['categorie_nom'],
+                'supprime_le' => (string) $row['supprime_le'],
+                'nb_lignes' => (int) $row['nb_lignes'],
+            ];
+        }
+
+        return $produits;
+    }
+
+    /**
+     * A soft-deleted product by id (corbeille only), null when absent or active.
+     *
+     * @return array{id: int, reference: string, nom: string, categorie_nom: string, supprime_le: string}|null
+     */
+    public function trouverProduitSupprime(int $id): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT p.id, p.reference, p.nom, c.nom AS categorie_nom, p.supprime_le
+             FROM produits p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             WHERE p.id = ? AND p.supprime_le IS NOT NULL',
+            [$id]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'reference' => (string) $row['reference'],
+            'nom' => (string) $row['nom'],
+            'categorie_nom' => (string) $row['categorie_nom'],
+            'supprime_le' => (string) $row['supprime_le'],
+        ];
+    }
+
+    /**
+     * Number of order lines referencing this product (definitive-delete guard).
+     */
+    public function compterLignesCommande(int $produitId): int
+    {
+        $valeurs = $this->db->fetchColumn(
+            'SELECT COUNT(*) FROM lignes_commande WHERE produit_id = ?',
+            [$produitId]
+        );
+
+        return (int) ($valeurs[0] ?? 0);
+    }
+
+    /**
+     * Permanent deletion (corbeille only). Callers must check dependencies
+     * first: lignes_commande.produit_id references this row without cascade.
+     */
+    public function supprimerDefinitivementProduit(int $id): bool
+    {
+        $stmt = $this->db->runQuery(
+            'DELETE FROM produits WHERE id = ? AND supprime_le IS NOT NULL',
             [$id]
         );
 

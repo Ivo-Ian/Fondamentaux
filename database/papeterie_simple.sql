@@ -224,4 +224,5 @@ INSERT INTO statuts_commande (libelle) VALUES
 
 INSERT INTO types_action (libelle) VALUES
 ('creation'), ('modification'), ('suppression'),
-('restauration'), ('connexion'), ('refus_acces');
+('restauration'), ('connexion'), ('refus_acces'),
+('changement_role');

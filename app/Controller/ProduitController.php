@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Repository\CategorieRepository;
 use App\Repository\ProduitRepository;
+use App\Service\JournalService;
 use App\Service\ProduitService;
 use App\Utils\CsrfToken;
 use App\Utils\Messages;
@@ -38,13 +39,17 @@ final class ProduitController
     /** @var CsrfToken */
     private $csrf;
 
+    /** @var JournalService */
+    private $journal;
+
     public function __construct(
         Engine $app,
         ProduitRepository $produits,
         CategorieRepository $categories,
         ProduitService $service,
         Session $session,
-        CsrfToken $csrf
+        CsrfToken $csrf,
+        JournalService $journal
     ) {
         $this->app = $app;
         $this->produits = $produits;
@@ -52,6 +57,7 @@ final class ProduitController
         $this->service = $service;
         $this->session = $session;
         $this->csrf = $csrf;
+        $this->journal = $journal;
     }
 
     public function lister(): void
@@ -249,7 +255,12 @@ final class ProduitController
             return;
         }
 
-        $this->service->supprimerProduit($produitId);
+        $resultatSuppression = $this->service->supprimerProduit($produitId);
+        if ($resultatSuppression['ok']) {
+            $utilisateur = $this->session->get('utilisateur');
+            $utilisateurId = is_array($utilisateur) && isset($utilisateur['id']) ? (int) $utilisateur['id'] : null;
+            $this->journal->enregistrer('suppression', 'produits', $produitId, $utilisateurId, []);
+        }
         $this->session->set('flash_success', Messages::PRODUIT_SUPPRIME);
         $this->app->redirect('/produits');
     }

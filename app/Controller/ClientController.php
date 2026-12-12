@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use App\Repository\ClientRepository;
 use App\Service\ClientService;
+use App\Service\JournalService;
 use App\Utils\CsrfToken;
 use App\Utils\Messages;
 use flight\Engine;
@@ -22,14 +23,17 @@ final class ClientController
     private $session;
     /** @var CsrfToken */
     private $csrf;
+    /** @var JournalService */
+    private $journal;
 
-    public function __construct(Engine $app, ClientRepository $depot, ClientService $service, Session $session, CsrfToken $csrf)
+    public function __construct(Engine $app, ClientRepository $depot, ClientService $service, Session $session, CsrfToken $csrf, JournalService $journal)
     {
         $this->app = $app;
         $this->depot = $depot;
         $this->service = $service;
         $this->session = $session;
         $this->csrf = $csrf;
+        $this->journal = $journal;
     }
 
     public function lister(): void
@@ -69,6 +73,11 @@ final class ClientController
     public function afficherFormulaireCreation(): void
     {
         if (!$this->exigerConnecte()) {
+            return;
+        }
+        $this->app->render('clients/formulaire', [
+            'page' => 'clients',
+            'mode' => 'creation',
             'client_id' => null,
             'erreurs' => [],
             'valeurs' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => '', 'adresse' => ''],
@@ -198,7 +207,12 @@ final class ClientController
             $this->app->halt(404, Messages::CLIENT_INTROUVABLE);
             return;
         }
-        $this->service->supprimerClient($clientId);
+        $resultatSuppression = $this->service->supprimerClient($clientId);
+        if ($resultatSuppression['ok']) {
+            $utilisateur = $this->session->get('utilisateur');
+            $utilisateurId = is_array($utilisateur) && isset($utilisateur['id']) ? (int) $utilisateur['id'] : null;
+            $this->journal->enregistrer('suppression', 'clients', $clientId, $utilisateurId, []);
+        }
         $this->session->set('flash_success', Messages::CLIENT_SUPPRIME);
         $this->app->redirect('/clients');
     }

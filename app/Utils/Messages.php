@@ -79,4 +79,24 @@ final class Messages
     public const CLIENT_MODIFIE = 'Client modifié.';
     public const CLIENT_SUPPRIME = 'Client supprimé.';
     public const CLIENT_RESTORE = 'Client restauré.';
+    public const PRODUIT_RESTAURE = 'Produit restauré.';
+
+    // Corbeille
+    public const CORBEILLE_INTROUVABLE = 'Cet élément est introuvable dans la corbeille.';
+    public const CORBEILLE_ENTITE_INVALIDE = 'Type d’élément invalide.';
+    public const COMMANDE_INTROUVABLE = 'Commande introuvable.';
+    public const COMMANDE_RESTAUREE = 'Commande restaurée.';
+    public const CLIENT_SUPPRIME_DEFINITIVEMENT = 'Client supprimé définitivement.';
+    public const PRODUIT_SUPPRIME_DEFINITIVEMENT = 'Produit supprimé définitivement.';
+    public const COMMANDE_SUPPRIMEE_DEFINITIVEMENT = 'Commande supprimée définitivement.';
+    public const CORBEILLE_CLIENT_AVEC_COMMANDES = 'Suppression définitive impossible : ce client a des commandes. Supprimez d’abord définitivement ses commandes depuis la corbeille, ou restaurez le client.';
+    public const CORBEILLE_PRODUIT_AVEC_LIGNES = 'Suppression définitive impossible : ce produit figure dans des lignes de commande.';
+
+    // Utilisateurs / rôles (administration)
+    public const UTILISATEUR_INTROUVABLE = 'Utilisateur introuvable.';
+    public const ROLE_INVALIDE = 'Le rôle sélectionné n’existe pas.';
+    public const ROLE_INCHANGE = 'Cet utilisateur a déjà ce rôle.';
+    public const ROLE_DERNIER_ADMIN = 'Impossible de retirer le rôle administrateur au dernier administrateur.';
+    public const ROLE_PROPRE_RETRAIT = 'Vous ne pouvez pas retirer votre propre rôle administrateur. Demandez à un autre administrateur de le faire.';
+    public const ROLE_MODIFIE = 'Rôle modifié.';
 }

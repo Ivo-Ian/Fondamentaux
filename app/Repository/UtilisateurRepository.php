@@ -162,4 +162,106 @@ final class UtilisateurRepository
             [$utilisateurId]
         );
     }
+
+    /**
+     * All accounts with their role label (admin screen). Never exposes the
+     * password hash.
+     *
+     * @return list<array{id: int, nom: string, email: string, role_id: int, role: string, est_actif: int, cree_le: string}>
+     */
+    public function listerUtilisateurs(): array
+    {
+        $rows = $this->db->fetchAll(
+            'SELECT u.id, u.nom, u.email, u.role_id, r.libelle AS role, u.est_actif, u.cree_le
+             FROM utilisateurs u
+             INNER JOIN roles r ON r.id = u.role_id
+             ORDER BY u.nom ASC, u.id ASC'
+        );
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'id' => (int) $row['id'],
+                'nom' => (string) $row['nom'],
+                'email' => (string) $row['email'],
+                'role_id' => (int) $row['role_id'],
+                'role' => (string) $row['role'],
+                'est_actif' => (int) $row['est_actif'],
+                'cree_le' => (string) $row['cree_le'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * One account with its role label (no password hash), null when absent.
+     *
+     * @return array{id: int, nom: string, email: string, role_id: int, role: string, est_actif: int}|null
+     */
+    public function trouverUtilisateur(int $id): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT u.id, u.nom, u.email, u.role_id, r.libelle AS role, u.est_actif
+             FROM utilisateurs u
+             INNER JOIN roles r ON r.id = u.role_id
+             WHERE u.id = ?',
+            [$id]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'nom' => (string) $row['nom'],
+            'email' => (string) $row['email'],
+            'role_id' => (int) $row['role_id'],
+            'role' => (string) $row['role'],
+            'est_actif' => (int) $row['est_actif'],
+        ];
+    }
+
+    /**
+     * @return list<array{id: int, libelle: string}>
+     */
+    public function listerRoles(): array
+    {
+        $rows = $this->db->fetchAll('SELECT id, libelle FROM roles ORDER BY id');
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'id' => (int) $row['id'],
+                'libelle' => (string) $row['libelle'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Number of accounts currently holding the administrateur role.
+     */
+    public function compterAdministrateurs(): int
+    {
+        $valeurs = $this->db->fetchColumn(
+            "SELECT COUNT(*) FROM utilisateurs u
+             INNER JOIN roles r ON r.id = u.role_id
+             WHERE r.libelle = 'administrateur'"
+        );
+
+        return (int) ($valeurs[0] ?? 0);
+    }
+
+    public function modifierRole(int $utilisateurId, int $roleId): bool
+    {
+        $stmt = $this->db->runQuery(
+            'UPDATE utilisateurs SET role_id = ? WHERE id = ?',
+            [$roleId, $utilisateurId]
+        );
+
+        return $stmt->rowCount() > 0;
+    }
 }

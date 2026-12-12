@@ -124,6 +124,9 @@ if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
     $container = $container->addRule(\App\Repository\JournalRepository::class, ['shared' => true]);
     $container = $container->addRule(\App\Service\JournalService::class, ['shared' => true]);
+    $container = $container->addRule(\App\Repository\CommandeRepository::class, ['shared' => true]);
+    $container = $container->addRule(\App\Service\CorbeilleService::class, ['shared' => true]);
+    $container = $container->addRule(\App\Service\AdminUtilisateurService::class, ['shared' => true]);
     $container = $container->addRule(\App\Repository\TableauDeBordRepository::class, ['shared' => true]);
 }
 

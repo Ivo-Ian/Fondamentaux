@@ -145,7 +145,79 @@ final class ClientRepository
 
     public function restaurerClient(int $id): bool
     {
-        $stmt = $this->db->runQuery('UPDATE clients SET supprime_le = NULL WHERE id = ?', [$id]);
+        $stmt = $this->db->runQuery('UPDATE clients SET supprime_le = NULL WHERE id = ? AND supprime_le IS NOT NULL', [$id]);
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Soft-deleted clients (corbeille), most recently deleted first.
+     *
+     * @return list<array{id:int,nom:string,prenom:?string,email:?string,telephone:?string,cree_le:string,supprime_le:string,nb_commandes:int}>
+     */
+    public function listerClientsSupprimes(): array
+    {
+        $rows = $this->db->fetchAll(
+            "SELECT c.id, c.nom, c.prenom, c.email, c.telephone, c.cree_le, c.supprime_le,
+                    (SELECT COUNT(*) FROM commandes co WHERE co.client_id = c.id) AS nb_commandes
+             FROM clients c
+             WHERE c.supprime_le IS NOT NULL
+             ORDER BY c.supprime_le DESC, c.id DESC"
+        );
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'id' => (int) $row['id'],
+                'nom' => (string) $row['nom'],
+                'prenom' => $row['prenom'] !== null ? (string) $row['prenom'] : null,
+                'email' => $row['email'] !== null ? (string) $row['email'] : null,
+                'telephone' => $row['telephone'] !== null ? (string) $row['telephone'] : null,
+                'cree_le' => (string) $row['cree_le'],
+                'supprime_le' => (string) $row['supprime_le'],
+                'nb_commandes' => (int) $row['nb_commandes'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * A soft-deleted client by id (corbeille only), null when absent or active.
+     *
+     * @return array{id:int,nom:string,prenom:?string,email:?string,telephone:?string,adresse:?string,cree_par:int|null,cree_le:string,supprime_le:string}|null
+     */
+    public function trouverClientSupprime(int $id): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT id, nom, prenom, email, telephone, adresse, cree_par, cree_le, supprime_le
+             FROM clients WHERE id = ? AND supprime_le IS NOT NULL',
+            [$id]
+        );
+        if ($row === null) {
+            return null;
+        }
+        return [
+            'id' => (int) $row['id'],
+            'nom' => (string) $row['nom'],
+            'prenom' => $row['prenom'] !== null ? (string) $row['prenom'] : null,
+            'email' => $row['email'] !== null ? (string) $row['email'] : null,
+            'telephone' => $row['telephone'] !== null ? (string) $row['telephone'] : null,
+            'adresse' => $row['adresse'] !== null ? (string) $row['adresse'] : null,
+            'cree_par' => $row['cree_par'] !== null ? (int) $row['cree_par'] : null,
+            'cree_le' => (string) $row['cree_le'],
+            'supprime_le' => (string) $row['supprime_le'],
+        ];
+    }
+
+    /**
+     * Permanent deletion (corbeille only). Callers must check dependencies
+     * first: commandes.client_id references this row without cascade.
+     */
+    public function supprimerDefinitivementClient(int $id): bool
+    {
+        $stmt = $this->db->runQuery(
+            'DELETE FROM clients WHERE id = ? AND supprime_le IS NOT NULL',
+            [$id]
+        );
         return $stmt->rowCount() > 0;
     }
 }

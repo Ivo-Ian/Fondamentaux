@@ -79,6 +79,26 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                     <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
                     <span class="count">à venir</span>
                 </span>
+                <?php if (in_array($roleUtilisateur, ['gestionnaire', 'administrateur'], true)) : ?>
+                <a href="<?= app_e($base_url) ?>corbeille"
+                   class="<?= $pageCourante === 'corbeille' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'corbeille' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('inbox') ?><span>Corbeille</span></span>
+                </a>
+                <?php endif; ?>
+                <?php if ($roleUtilisateur === 'administrateur') : ?>
+                <p class="nav-section">Administration</p>
+                <a href="<?= app_e($base_url) ?>admin/utilisateurs"
+                   class="<?= $pageCourante === 'utilisateurs' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'utilisateurs' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('shield') ?><span>Utilisateurs</span></span>
+                </a>
+                <a href="<?= app_e($base_url) ?>admin/journal"
+                   class="<?= $pageCourante === 'journal' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'journal' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-label"><?= app_icon('posts') ?><span>Journal</span></span>
+                </a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-user">

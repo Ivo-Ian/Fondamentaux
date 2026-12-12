@@ -9,7 +9,9 @@
  */
 
 use App\Controller\AdminJournalController;
+use App\Controller\AdminUtilisateurController;
 use App\Controller\ClientController;
+use App\Controller\CorbeilleController;
 use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
 use App\Controller\HomeController;
@@ -58,12 +60,20 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/produits/@id:[0-9]+/modifier', [ProduitController::class, 'modifier']);
         $router->post('/produits/@id:[0-9]+/supprimer', [ProduitController::class, 'supprimer']);
 
+        // Corbeille : rôle vérifié dans CorbeilleController
+        // (gestionnaire/administrateur ; suppression définitive : administrateur).
+        $router->get('/corbeille', [CorbeilleController::class, 'index']);
+        $router->post('/corbeille/@entite:[a-z]+/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
+        $router->post('/corbeille/@entite:[a-z]+/@id:[0-9]+/supprimer-definitivement', [CorbeilleController::class, 'supprimerDefinitivement']);
+
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);
             $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
         });
         $router->group('/admin', function (Router $router) {
             $router->get('/journal', [AdminJournalController::class, 'index']);
+            $router->get('/utilisateurs', [AdminUtilisateurController::class, 'index']);
+            $router->post('/utilisateurs/@id:[0-9]+/role', [AdminUtilisateurController::class, 'changerRole']);
         }, [AdminMiddleware::class]);
     }
 }, [SecurityHeadersMiddleware::class]);
