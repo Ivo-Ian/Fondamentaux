@@ -16,6 +16,7 @@
 
 use App\Repository\JournalRepository;
 use App\Service\JournalService;
+use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
@@ -123,13 +124,9 @@ if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
     $container = $container->addRule(\App\Repository\JournalRepository::class, ['shared' => true]);
     $container = $container->addRule(\App\Service\JournalService::class, ['shared' => true]);
+    $container = $container->addRule(\App\Repository\TableauDeBordRepository::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
-    return $container->create($class, $params);
-});
-
-// Helper for non-route code: $app->make(SomeClass::class)
-$app->map('make', function ($class, $params = []) use ($container) {
     return $container->create($class, $params);
 });
