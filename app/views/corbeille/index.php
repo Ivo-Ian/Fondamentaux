@@ -19,6 +19,9 @@ $listeProduits = isset($produits) && is_array($produits) ? $produits : [];
 $listeCommandes = isset($commandes) && is_array($commandes) ? $commandes : [];
 $estAdmin = isset($est_admin) && $est_admin === true;
 $totalSupprimes = count($listeClients) + count($listeProduits) + count($listeCommandes);
+
+ob_start();
+?>
 <span class="sep">/</span>
 <span class="current">Corbeille</span>
 <?php

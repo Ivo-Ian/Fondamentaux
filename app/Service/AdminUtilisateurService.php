@@ -11,7 +11,7 @@ use RuntimeException;
 /**
  * Administration of accounts: assign roles and manage e-mail verification.
  */
- */
+
 final class AdminUtilisateurService
 {
     /** @var UtilisateurRepository */
@@ -104,7 +104,6 @@ final class AdminUtilisateurService
             'ok' => true,
             'erreur' => null,
             'utilisateur' => ['id' => $utilisateurId, 'role' => $role, 'role_id' => $roleId],
-        ];
         ];
     }
 

@@ -186,6 +186,7 @@ final class CommandeRepository
             'note' => $row['note'] !== null ? (string) $row['note'] : null,
             'supprime_le' => $row['supprime_le'] !== null ? (string) $row['supprime_le'] : null,
             'total' => (float) $row['total'],
+        ];
     }
 
     public function restaurerCommande(int $id): bool

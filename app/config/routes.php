@@ -16,7 +16,6 @@ use App\Controller\CorbeilleController;
 use App\Controller\CategorieController;
 use App\Controller\CommandeController;
 use App\Controller\ConnexionController;
-use App\Controller\CorbeilleController;
 use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\MotDePasseOublieController;
