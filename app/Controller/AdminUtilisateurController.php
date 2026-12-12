@@ -10,47 +10,47 @@ use flight\Engine;
 use flight\Session;
 
 /**
- * GET  /admin/utilisateurs          list accounts and their roles
- * POST /admin/utilisateurs/@id/role change one account's role
+ * GET  /admin/utilisateurs                            → accounts, roles, verifications
+ * POST /admin/utilisateurs/{id}/role                   → change a role
+ * POST /admin/utilisateurs/{id}/renvoyer-verification  → send a new e-mail link
+ * POST /admin/utilisateurs/{id}/annuler-verification   → invalidate pending tokens
  *
- * Both routes live in the /admin group, so AdminMiddleware already refuses
- * non-administrateurs with a 403 before reaching this controller.
+ * Every action is reserved to administrators by AdminMiddleware.
  */
 final class AdminUtilisateurController
 {
     /** @var Engine */
     private $app;
 
+    /** @var AdminUtilisateurService */
+    private $service;
     /** @var Session */
     private $session;
 
     /** @var CsrfToken */
     private $csrf;
 
-    /** @var AdminUtilisateurService */
-    private $service;
-
     public function __construct(
         Engine $app,
+        AdminUtilisateurService $service,
         Session $session,
-        CsrfToken $csrf,
-        AdminUtilisateurService $service
+        CsrfToken $csrf
     ) {
         $this->app = $app;
+        $this->service = $service;
         $this->session = $session;
         $this->csrf = $csrf;
-        $this->service = $service;
     }
 
+    /**
+     * GET /admin/utilisateurs
+     */
     public function index(): void
     {
-        $donnees = $this->service->listerUtilisateursAvecRoles();
-
         $this->app->render('admin/utilisateurs/index', [
-            'page' => 'utilisateurs',
-            'utilisateurs' => $donnees['utilisateurs'],
-            'roles' => $donnees['roles'],
-            'utilisateur_id_actuel' => $this->acteurId(),
+            'page' => 'admin_utilisateurs',
+            'utilisateurs' => $this->service->lister(),
+            'roles' => $this->service->listerRoles(),
             'message' => $this->consommerFlash('flash_success'),
             'erreur' => $this->consommerFlash('flash_error'),
             'csrf_token' => $this->csrf->token($this->session),
@@ -58,41 +58,141 @@ final class AdminUtilisateurController
     }
 
     /**
-     * Only role_id is read from the request: every other field is ignored,
-     * so a forged field can never change the target account or the actor.
+     * POST /admin/utilisateurs/{id}/role
      *
-     * @param string|int $id route segment @id
+     * @param string|int $id
      */
     public function changerRole($id): void
     {
         $donnees = $this->app->request()->data->getData();
-        if (!$this->csrf->verifier($this->session, $this->champTexte($donnees, 'csrf_token'))) {
-            $this->app->halt(403, Messages::CSRF_INVALIDE);
+
+        if (!$this->csrfValide($donnees)) {
             return;
         }
 
-        $roleBrut = $this->champTexte($donnees, 'role_id');
-        $nouveauRoleId = ctype_digit($roleBrut) ? (int) $roleBrut : 0;
-
-        $resultat = $this->service->changerRole((int) $id, $nouveauRoleId, $this->acteurId() ?? 0);
-        if (!$resultat['ok']) {
-            $message = $resultat['erreurs']['role']
-                ?? $resultat['erreurs']['general']
-                ?? Messages::ROLE_INVALIDE;
-            $this->session->set('flash_error', $message);
+        $idNumerique = $this->identifiant($id);
+        $role = $this->champTexte($donnees, 'role');
+        $utilisateurSession = $this->session->get('utilisateur');
+        if (
+            is_array($utilisateurSession)
+            && (int) ($utilisateurSession['id'] ?? 0) === $idNumerique
+            && $role !== 'administrateur'
+        ) {
+            $this->session->set('flash_error', Messages::ROLE_PROPRE_RETRAIT);
             $this->app->redirect('/admin/utilisateurs');
             return;
         }
 
-        $this->session->set('flash_success', Messages::ROLE_MODIFIE);
+        $resultat = $this->service->changerRole($idNumerique, $role);
+
+        if ($resultat['ok']) {
+            if ($resultat['utilisateur'] !== null) {
+                $this->synchroniserSession($resultat['utilisateur']);
+            }
+            $this->session->set('flash_success', Messages::ADMIN_ROLE_MODIFIE);
+        } elseif ($resultat['erreur'] === Messages::UTILISATEUR_INTROUVABLE) {
+            $this->app->halt(404, Messages::UTILISATEUR_INTROUVABLE);
+            return;
+        } else {
+            $this->session->set('flash_error', (string) $resultat['erreur']);
+        }
+
         $this->app->redirect('/admin/utilisateurs');
     }
 
-    private function acteurId(): ?int
+    /**
+     * POST /admin/utilisateurs/{id}/renvoyer-verification
+     *
+     * @param string|int $id
+     */
+    public function renvoyerVerification($id): void
     {
-        $utilisateur = $this->session->get('utilisateur');
+        $donnees = $this->app->request()->data->getData();
 
-        return is_array($utilisateur) && isset($utilisateur['id']) ? (int) $utilisateur['id'] : null;
+        if (!$this->csrfValide($donnees)) {
+            return;
+        }
+
+        $resultat = $this->service->renvoyerVerification($this->identifiant($id), $this->adresseIp());
+
+        if ($resultat['ok']) {
+            $this->session->set('flash_success', Messages::ADMIN_VERIFICATION_RENVOYEE);
+        } elseif ($resultat['erreur'] === Messages::UTILISATEUR_INTROUVABLE) {
+            $this->app->halt(404, Messages::UTILISATEUR_INTROUVABLE);
+            return;
+        } else {
+            $this->session->set('flash_error', (string) $resultat['erreur']);
+        }
+
+        $this->app->redirect('/admin/utilisateurs');
+    }
+
+    /**
+     * POST /admin/utilisateurs/{id}/annuler-verification
+     *
+     * @param string|int $id
+     */
+    public function annulerVerification($id): void
+    {
+        $donnees = $this->app->request()->data->getData();
+
+        if (!$this->csrfValide($donnees)) {
+            return;
+        }
+
+        if (!$this->service->annulerVerification($this->identifiant($id))) {
+            $this->app->halt(404, Messages::UTILISATEUR_INTROUVABLE);
+            return;
+        }
+
+        $this->session->set('flash_success', Messages::ADMIN_VERIFICATION_ANNULEE);
+        $this->app->redirect('/admin/utilisateurs');
+    }
+
+    /**
+     * @param array<string, mixed> $donnees
+     */
+    private function csrfValide(array $donnees): bool
+    {
+        if ($this->csrf->verifier($this->session, $this->champTexte($donnees, 'csrf_token'))) {
+            return true;
+        }
+
+        $this->app->halt(403, Messages::CSRF_INVALIDE);
+
+        return false;
+    }
+
+    /**
+     * @param array{id: int, role: string, role_id: int} $utilisateur
+     */
+    private function synchroniserSession(array $utilisateur): void
+    {
+        $connecte = $this->session->get('utilisateur');
+
+        if (!is_array($connecte) || (int) ($connecte['id'] ?? 0) !== $utilisateur['id']) {
+            return;
+        }
+
+        $connecte['role'] = $utilisateur['role'];
+        $connecte['role_id'] = $utilisateur['role_id'];
+        $this->session->set('utilisateur', $connecte);
+    }
+
+    /**
+     * @param string|int $id
+     */
+    private function identifiant($id): int
+    {
+        return is_numeric($id) ? (int) $id : 0;
+    }
+
+    private function adresseIp(): string
+    {
+        $request = $this->app->request();
+        $ip = isset($request->ip) ? $request->ip : '';
+
+        return is_string($ip) ? $ip : '';
     }
 
     private function consommerFlash(string $cle): ?string

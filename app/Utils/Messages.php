@@ -23,12 +23,45 @@ final class Messages
     public const MOT_DE_PASSE_TROP_LONG = 'Le mot de passe ne peut pas dépasser 72 caractères.';
     public const CONFIRMATION_REQUISE = 'La confirmation du mot de passe est obligatoire.';
     public const CONFIRMATION_DIFFERENTE = 'La confirmation ne correspond pas au mot de passe.';
-    public const INSCRIPTION_SUCCES = 'Compte créé, vous pouvez vous connecter.';
+    public const INSCRIPTION_SUCCES = 'Compte créé. Vérifiez votre adresse e-mail, puis connectez-vous. et attendez la validation de votre compte (mail) par un administrateur.';
 
     // Connexion / déconnexion
     public const CONNEXION_ECHEC = 'E-mail ou mot de passe incorrect.';
     public const CONNEXION_BLOQUEE = 'Trop de tentatives échouées. Réessayez dans quelques minutes.';
     public const DECONNEXION_SUCCES = 'Vous êtes déconnecté.';
+
+    // Profil
+    public const PROFIL_MIS_A_JOUR = 'Profil mis à jour.';
+    public const MOT_DE_PASSE_MODIFIE = 'Mot de passe modifié.';
+    public const UTILISATEUR_INTROUVABLE = 'Utilisateur introuvable.';
+    public const ANCIEN_MOT_DE_PASSE_REQUIS = "L'ancien mot de passe est obligatoire.";
+    public const ANCIEN_MOT_DE_PASSE_INCORRECT = "L'ancien mot de passe est incorrect.";
+    public const NOUVEAU_MOT_DE_PASSE_IDENTIQUE = 'Le nouveau mot de passe doit être différent de l’ancien.';
+
+    // Mot de passe oublié / réinitialisation
+    public const MOT_DE_PASSE_OUBLIE_DEMANDE = 'Si ce compte existe, un lien de réinitialisation vient d’être envoyé.';
+    public const MOT_DE_PASSE_OUBLIE_TROP_DE_DEMANDES = 'Trop de demandes. Merci de patienter quelques minutes avant de réessayer.';
+    public const REINITIALISATION_JETON_INVALIDE = 'Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.';
+    public const REINITIALISATION_SUCCES = 'Mot de passe réinitialisé. Vous pouvez maintenant vous connecter.';
+
+    // Vérification de l'adresse e-mail
+    public const VERIFICATION_EMAIL_ENVOYEE = 'Un e-mail de vérification vient d’être envoyé.';
+    public const VERIFICATION_EMAIL_ENVOYEE_NOUVELLE_ADRESSE = 'Un lien de vérification a été envoyé à la nouvelle adresse. Elle ne sera active qu’après confirmation.';
+    public const VERIFICATION_EMAIL_SUCCES = 'Votre adresse e-mail est vérifiée.';
+    public const VERIFICATION_EMAIL_CHANGEMENT_SUCCES = 'Votre nouvelle adresse e-mail est confirmée.';
+    public const VERIFICATION_EMAIL_DEJA_VERIFIEE = 'Votre adresse e-mail est déjà vérifiée.';
+    public const VERIFICATION_EMAIL_JETON_INVALIDE = 'Ce lien de vérification est invalide, expiré ou déjà utilisé.';
+    public const VERIFICATION_EMAIL_TROP_DE_DEMANDES = 'Trop de demandes. Merci de patienter quelques minutes avant de réessayer.';
+    public const VERIFICATION_EMAIL_MEME_ADRESSE = 'C’est déjà l’adresse de votre compte.';
+    public const EMAIL_NON_VERIFIE = 'Vérifiez votre adresse e-mail avant d’effectuer cette action.';
+
+    // Administration des comptes
+    public const ADMIN_ROLE_MODIFIE = 'Rôle mis à jour. Il prend effet à la prochaine connexion de l’utilisateur.';
+    public const ADMIN_ROLE_INVALIDE = 'Rôle invalide.';
+    public const ADMIN_DERNIER_ADMIN = 'Impossible de retirer le rôle administrateur au dernier administrateur.';
+    public const ADMIN_VERIFICATION_RENVOYEE = 'Lien de vérification renvoyé.';
+    public const ADMIN_VERIFICATION_ANNULEE = 'Vérification en attente annulée.';
+    public const ADMIN_EMAIL_DEJA_VERIFIE = 'Cette adresse e-mail est déjà vérifiée.';
 
     // Sécurité transversale
     public const CSRF_INVALIDE = 'Le formulaire a expiré ou est invalide. Merci de réessayer.';
@@ -70,6 +103,7 @@ final class Messages
     public const PRODUIT_CREE = 'Produit créé.';
     public const PRODUIT_MODIFIE = 'Produit modifié.';
     public const PRODUIT_SUPPRIME = 'Produit supprimé.';
+    public const PRODUIT_RESTAURE = 'Produit restauré.';
 
     // Clients
     public const CLIENT_NOM_REQUIS = 'Le nom du client est obligatoire.';
@@ -99,4 +133,39 @@ final class Messages
     public const ROLE_DERNIER_ADMIN = 'Impossible de retirer le rôle administrateur au dernier administrateur.';
     public const ROLE_PROPRE_RETRAIT = 'Vous ne pouvez pas retirer votre propre rôle administrateur. Demandez à un autre administrateur de le faire.';
     public const ROLE_MODIFIE = 'Rôle modifié.';
+
+    // Stock
+    public const STOCK_OPERATION_INVALIDE = "Type d'opération de stock invalide.";
+    public const STOCK_QUANTITE_REQUISE = 'La quantité est obligatoire.';
+    public const STOCK_QUANTITE_INVALIDE = 'La quantité doit être un entier strictement positif.';
+    public const STOCK_INSUFFISANT = 'Stock insuffisant pour effectuer ce retrait (le stock ne peut pas devenir négatif).';
+    public const STOCK_MIS_A_JOUR = 'Stock mis à jour.';
+
+    // Commandes
+    public const COMMANDE_CLIENT_REQUIS = 'Le client est obligatoire.';
+    public const COMMANDE_CLIENT_INVALIDE = 'Le client sélectionné est invalide ou supprimé.';
+    public const COMMANDE_LIGNES_REQUISES = 'La commande doit contenir au moins une ligne de produit.';
+    public const COMMANDE_PRODUIT_REQUIS = 'Le produit est obligatoire.';
+    public const COMMANDE_PRODUIT_INVALIDE = 'Le produit sélectionné est introuvable ou supprimé.';
+    public const COMMANDE_QUANTITE_REQUISE = 'La quantité est obligatoire.';
+    public const COMMANDE_QUANTITE_INVALIDE = 'La quantité doit être un entier strictement positif.';
+    public const COMMANDE_QUANTITE_TROP_ELEVEE = 'La quantité ne peut pas dépasser 100 000 unités.';
+    public const COMMANDE_STOCK_INSUFFISANT = 'Stock insuffisant pour un ou plusieurs produits demandés.';
+    public const COMMANDE_NOTE_TROP_LONGUE = 'La note ne peut pas dépasser 255 caractères.';
+    public const COMMANDE_STATUT_INVALIDE = 'Le statut demandé est invalide.';
+    public const COMMANDE_TRANSITION_INVALIDE = 'Ce changement de statut n’est pas autorisé pour cette commande.';
+    public const COMMANDE_CREEE = 'Commande créée.';
+    public const COMMANDE_STATUT_MODIFIE = 'Statut de la commande mis à jour.';
+    public const COMMANDE_ANNULEE = 'Commande annulée et stock restauré.';
+    public const COMMANDE_SUPPRIMEE = 'Commande supprimée.';
+    public const COMMANDE_SUPPRESSION_REFUSEE = 'Seule une commande annulée ou livrée peut être supprimée.';
+    public const COMMANDE_DEJA_SUPPRIMEE = 'Cette commande est déjà supprimée.';
+    public const COMMANDE_NON_SUPPRIMEE = "Cette commande n'est pas supprimée.";
+
+    // Corbeille (suppression définitive réservée aux administrateurs)
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_CLIENT = 'Client supprimé définitivement.';
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_PRODUIT = 'Produit supprimé définitivement.';
+    public const CORBEILLE_SUPPRESSION_DEFINITIVE_COMMANDE = 'Commande supprimée définitivement.';
+    public const CORBEILLE_SUPPRESSION_BLOQUEE_CLIENT = 'Impossible de supprimer définitivement ce client : des commandes y sont encore rattachées.';
+    public const CORBEILLE_SUPPRESSION_BLOQUEE_PRODUIT = 'Impossible de supprimer définitivement ce produit : il est référencé par une commande ou un mouvement de stock.';
 }

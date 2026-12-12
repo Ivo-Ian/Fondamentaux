@@ -4,93 +4,143 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Repository\UtilisateurRepository;
+use App\Repository\VerificationEmailRepository;
 use App\Utils\Messages;
+use RuntimeException;
 
 /**
- * Administrator-only account role management.
- *
- * Rules (checked here, never trusted from the form):
- *  - the target account and the new role must exist;
- *  - assigning the role the account already has is a no-op refusal;
- *  - nobody can strip their own administrateur role;
- *  - the last remaining administrateur cannot be demoted.
- * A successful change is journalled with the old and new role labels
- * (never any password, hash or e-mail in the journal details).
+ * Administration of accounts: assign roles and manage e-mail verification.
+ */
  */
 final class AdminUtilisateurService
 {
     /** @var UtilisateurRepository */
     private $utilisateurs;
 
-    /** @var JournalService */
-    private $journal;
+    /** @var VerificationEmailRepository */
+    private $jetons;
 
-    public function __construct(UtilisateurRepository $utilisateurs, JournalService $journal)
-    {
+    /** @var VerificationEmailService */
+    private $emails;
+
+    public function __construct(
+        UtilisateurRepository $utilisateurs,
+        VerificationEmailRepository $jetons,
+        VerificationEmailService $emails
+    ) {
         $this->utilisateurs = $utilisateurs;
-        $this->journal = $journal;
+        $this->jetons = $jetons;
+        $this->emails = $emails;
     }
 
     /**
-     * @return array{
-     *     utilisateurs: list<array{id: int, nom: string, email: string, role_id: int, role: string, est_actif: int, cree_le: string}>,
-     *     roles: list<array{id: int, libelle: string}>
-     * }
+     * Every account with its role, verification date and pending token.
+     *
+     * @return list<array{
+     *     id: int,
+     *     nom: string,
+     *     email: string,
+     *     role_id: int,
+     *     role: string,
+     *     email_verifie_le: string|null,
+     *     en_attente: array{email: string, expire_le: string}|null
+     * }>
      */
-    public function listerUtilisateursAvecRoles(): array
+    public function lister(): array
     {
+        $out = [];
+
+        foreach ($this->utilisateurs->listerTous() as $utilisateur) {
+            $out[] = [
+                'id' => $utilisateur['id'],
+                'nom' => $utilisateur['nom'],
+                'email' => $utilisateur['email'],
+                'role_id' => $utilisateur['role_id'],
+                'role' => $utilisateur['role'],
+                'email_verifie_le' => $utilisateur['email_verifie_le'],
+                'en_attente' => $this->jetons->trouverDernierEnAttente($utilisateur['id']),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function listerRoles(): array
+    {
+        return $this->utilisateurs->listerRoles();
+    }
+
+    /**
+     * @return array{ok: bool, erreur: string|null, utilisateur: array{id: int, role: string, role_id: int}|null}
+     */
+    public function changerRole(int $utilisateurId, string $role): array
+    {
+        $utilisateur = $this->utilisateurs->trouverParId($utilisateurId);
+
+        if ($utilisateur === null) {
+            return ['ok' => false, 'erreur' => Messages::UTILISATEUR_INTROUVABLE, 'utilisateur' => null];
+        }
+
+        try {
+            $roleId = $this->utilisateurs->trouverIdRole($role);
+        } catch (RuntimeException $e) {
+            return ['ok' => false, 'erreur' => Messages::ADMIN_ROLE_INVALIDE, 'utilisateur' => null];
+        }
+
+        if (
+            $utilisateur['role'] === 'administrateur'
+            && $role !== 'administrateur'
+            && $this->utilisateurs->compterAdministrateursSauf($utilisateurId) === 0
+        ) {
+            return ['ok' => false, 'erreur' => Messages::ADMIN_DERNIER_ADMIN, 'utilisateur' => null];
+        }
+
+        $this->utilisateurs->modifierRole($utilisateurId, $roleId);
+
         return [
-            'utilisateurs' => $this->utilisateurs->listerUtilisateurs(),
-            'roles' => $this->utilisateurs->listerRoles(),
+            'ok' => true,
+            'erreur' => null,
+            'utilisateur' => ['id' => $utilisateurId, 'role' => $role, 'role_id' => $roleId],
+        ];
         ];
     }
 
     /**
-     * @return array{ok: bool, erreurs: array<string, string>}
+     * Send a fresh verification link to the current address.
+     *
+     * @return array{ok: bool, erreur: string|null}
      */
-    public function changerRole(int $utilisateurId, int $nouveauRoleId, int $acteurId): array
+    public function renvoyerVerification(int $utilisateurId, string $ip): array
     {
-        $cible = $this->utilisateurs->trouverUtilisateur($utilisateurId);
-        if ($cible === null) {
-            return ['ok' => false, 'erreurs' => ['general' => Messages::UTILISATEUR_INTROUVABLE]];
+        $utilisateur = $this->utilisateurs->trouverParId($utilisateurId);
+
+        if ($utilisateur === null) {
+            return ['ok' => false, 'erreur' => Messages::UTILISATEUR_INTROUVABLE];
         }
 
-        $nouveauLibelle = null;
-        foreach ($this->utilisateurs->listerRoles() as $role) {
-            if ($role['id'] === $nouveauRoleId) {
-                $nouveauLibelle = $role['libelle'];
-                break;
-            }
-        }
-        if ($nouveauLibelle === null) {
-            return ['ok' => false, 'erreurs' => ['role' => Messages::ROLE_INVALIDE]];
+        if ($utilisateur['email_verifie_le'] !== null) {
+            return ['ok' => false, 'erreur' => Messages::ADMIN_EMAIL_DEJA_VERIFIE];
         }
 
-        if ($cible['role_id'] === $nouveauRoleId) {
-            return ['ok' => false, 'erreurs' => ['role' => Messages::ROLE_INCHANGE]];
+        $resultat = $this->emails->envoyer($utilisateurId, $ip);
+
+        return ['ok' => $resultat['ok'], 'erreur' => $resultat['erreur']];
+    }
+
+    /**
+     * Invalidate every pending verification token of one account.
+     */
+    public function annulerVerification(int $utilisateurId): bool
+    {
+        if ($this->utilisateurs->trouverParId($utilisateurId) === null) {
+            return false;
         }
 
-        $ancienLibelle = $cible['role'];
-        $retireAdmin = $ancienLibelle === 'administrateur' && $nouveauLibelle !== 'administrateur';
+        $this->jetons->invaliderPourUtilisateur($utilisateurId);
 
-        if ($retireAdmin && $this->utilisateurs->compterAdministrateurs() <= 1) {
-            return ['ok' => false, 'erreurs' => ['role' => Messages::ROLE_DERNIER_ADMIN]];
-        }
-
-        if ($retireAdmin && $utilisateurId === $acteurId) {
-            return ['ok' => false, 'erreurs' => ['role' => Messages::ROLE_PROPRE_RETRAIT]];
-        }
-
-        if (!$this->utilisateurs->modifierRole($utilisateurId, $nouveauRoleId)) {
-            return ['ok' => false, 'erreurs' => ['general' => Messages::UTILISATEUR_INTROUVABLE]];
-        }
-
-        $this->journal->enregistrer('changement_role', 'utilisateurs', $utilisateurId, $acteurId, [
-            'champ' => 'role',
-            'ancien' => $ancienLibelle,
-            'nouveau' => $nouveauLibelle,
-        ]);
-
-        return ['ok' => true, 'erreurs' => []];
+        return true;
     }
 }

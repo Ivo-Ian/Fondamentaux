@@ -7,151 +7,113 @@ require_once dirname(__DIR__) . '/_helpers.php';
 /** @var string $base_url */
 /** @var string $csp_nonce */
 /** @var string $csrf_token */
-/** @var list<array{id:int,nom:string,prenom:?string,email:?string,telephone:?string,cree_le:string,supprime_le:string,nb_commandes:int}> $clients */
-/** @var list<array{id:int,reference:string,nom:string,categorie_nom:string,supprime_le:string,nb_lignes:int}> $produits */
-/** @var list<array{id:int,client_id:int,client_nom:string,statut:string,date_commande:string,supprime_le:string,nb_lignes:int}> $commandes */
-/** @var bool $peut_supprimer_definitivement */
+/** @var list<array{id:int,nom:string,prenom:?string,email:?string,telephone:?string,supprime_le:string}> $clients */
+/** @var list<array{id:int,reference:string,nom:string,categorie_nom:string,prix_unitaire:float,stock:int,supprime_le:string}> $produits */
+/** @var list<array{id:int,client_nom:string,client_prenom:?string,statut:string,date_commande:string,total:float,supprime_le:string}> $commandes */
+/** @var bool $est_admin */
 /** @var string|null $message */
 /** @var string|null $erreur */
 
 $listeClients = isset($clients) && is_array($clients) ? $clients : [];
 $listeProduits = isset($produits) && is_array($produits) ? $produits : [];
 $listeCommandes = isset($commandes) && is_array($commandes) ? $commandes : [];
-$peutSupprimerDefinitivement = !empty($peut_supprimer_definitivement);
-$total = count($listeClients) + count($listeProduits) + count($listeCommandes);
-
-ob_start();
-?>
-<a href="<?= app_e($base_url) ?>" class="breadcrumb-home"><span>Accueil</span></a>
+$estAdmin = isset($est_admin) && $est_admin === true;
+$totalSupprimes = count($listeClients) + count($listeProduits) + count($listeCommandes);
 <span class="sep">/</span>
 <span class="current">Corbeille</span>
 <?php
 $breadcrumb = (string) ob_get_clean();
+
+ob_start();
+?>
+<script nonce="<?= app_e($csp_nonce) ?>">
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.js-restore-item').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!window.confirm('Restaurer cet élément ?')) event.preventDefault();
+            });
+        });
+        document.querySelectorAll('.js-hard-delete-item').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!window.confirm('Action irréversible : supprimer définitivement cet élément ?')) event.preventDefault();
+            });
+        });
+    });
+</script>
+<?php
+$scripts = (string) ob_get_clean();
 ob_start();
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow">Gestion</p>
+        <p class="eyebrow">Suivi</p>
         <h1>Corbeille</h1>
-        <p class="page-sub"><?= $total ?> élément(s) supprimé(s) logiquement, restaurables ou supprimables définitivement.</p>
+        <p class="page-sub"><?= app_e((string) $totalSupprimes) ?> élément(s) supprimé(s)</p>
     </div>
 </div>
-<?php if (is_string($message) && $message !== '') : ?>
-    <div class="alert alert-success" role="status" style="margin-bottom:16px;"><div><?= app_e($message) ?></div></div>
+
+<?php if (isset($message) && is_string($message) && $message !== '') : ?>
+    <div class="alert alert-success" role="status"><?= app_e($message) ?></div>
 <?php endif; ?>
-<?php if (is_string($erreur) && $erreur !== '') : ?>
-    <div class="alert alert-error" role="alert" style="margin-bottom:16px;"><div><?= app_e($erreur) ?></div></div>
+<?php if (isset($erreur) && is_string($erreur) && $erreur !== '') : ?>
+    <div class="alert alert-error" role="alert"><?= app_e($erreur) ?></div>
 <?php endif; ?>
 
-<section class="card" style="margin-bottom:16px;">
-    <div class="card-head"><h2>Clients supprimés</h2><span class="muted"><?= count($listeClients) ?> élément(s)</span></div>
-    <?php if ($listeClients === []) : ?>
-        <div class="card-body"><div class="empty"><h3>Aucun client dans la corbeille</h3><p>Aucun client supprimé.</p></div></div>
-    <?php else : ?>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th class="num">Commandes</th><th>Supprimé le</th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($listeClients as $c) : ?>
-                    <tr>
-                        <td><strong><?= app_e($c['nom']) ?></strong><?= app_e($c['prenom'] !== null && $c['prenom'] !== '' ? ' ' . $c['prenom'] : '') ?></td>
-                        <td><?= app_e($c['email'] ?? '—') ?></td>
-                        <td><?= app_e($c['telephone'] ?? '—') ?></td>
-                        <td class="num"><?= app_e((string) $c['nb_commandes']) ?></td>
-                        <td><?= app_e($c['supprime_le']) ?></td>
-                        <td class="row-actions">
-                            <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/clients/<?= app_e((string) $c['id']) ?>/restaurer" onsubmit="return confirm('Restaurer ce client ?');">
-                                <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                <button type="submit">Restaurer</button>
-                            </form>
-                            <?php if ($peutSupprimerDefinitivement) : ?>
-                                <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/clients/<?= app_e((string) $c['id']) ?>/supprimer-definitivement" onsubmit="return confirm('Supprimer définitivement ce client ? Cette action est irréversible.');">
-                                    <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                    <button type="submit" class="danger">Supprimer définitivement</button>
-                                </form>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+<?php if ($listeCommandes !== []) : ?>
+<section class="card" style="margin-bottom:18px;">
+    <div class="card-head"><h2>Commandes supprimées</h2></div>
+    <div class="table-wrap"><table><tbody>
+    <?php foreach ($listeCommandes as $cmd) : ?>
+        <tr>
+            <td><?= app_e((string) $cmd['id']) ?></td>
+            <td><?= app_e($cmd['client_nom']) ?></td>
+            <td><?= app_e($cmd['statut']) ?></td>
+            <td>
+                <form class="js-restore-item" method="post" action="<?= app_e($base_url) ?>corbeille/commandes/<?= app_e((string) $cmd['id']) ?>/restaurer">
+                    <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
+                    <button type="submit">Restaurer</button>
+                </form>
+                <?php if ($estAdmin) : ?>
+                <form class="js-hard-delete-item" method="post" action="<?= app_e($base_url) ?>corbeille/commandes/<?= app_e((string) $cmd['id']) ?>/supprimer-definitivement">
+                    <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
+                    <button type="submit">Supprimer définitivement</button>
+                </form>
+                <?php endif; ?>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody></table></div>
 </section>
+<?php endif; ?>
 
-<section class="card" style="margin-bottom:16px;">
-    <div class="card-head"><h2>Produits supprimés</h2><span class="muted"><?= count($listeProduits) ?> élément(s)</span></div>
-    <?php if ($listeProduits === []) : ?>
-        <div class="card-body"><div class="empty"><h3>Aucun produit dans la corbeille</h3><p>Aucun produit supprimé.</p></div></div>
-    <?php else : ?>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Référence</th><th>Nom</th><th>Catégorie</th><th class="num">Lignes de commande</th><th>Supprimé le</th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($listeProduits as $p) : ?>
-                    <tr>
-                        <td><?= app_e($p['reference']) ?></td>
-                        <td><strong><?= app_e($p['nom']) ?></strong></td>
-                        <td><?= app_e($p['categorie_nom']) ?></td>
-                        <td class="num"><?= app_e((string) $p['nb_lignes']) ?></td>
-                        <td><?= app_e($p['supprime_le']) ?></td>
-                        <td class="row-actions">
-                            <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/produits/<?= app_e((string) $p['id']) ?>/restaurer" onsubmit="return confirm('Restaurer ce produit ?');">
-                                <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                <button type="submit">Restaurer</button>
-                            </form>
-                            <?php if ($peutSupprimerDefinitivement) : ?>
-                                <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/produits/<?= app_e((string) $p['id']) ?>/supprimer-definitivement" onsubmit="return confirm('Supprimer définitivement ce produit ? Cette action est irréversible.');">
-                                    <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                    <button type="submit" class="danger">Supprimer définitivement</button>
-                                </form>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+<?php if ($listeProduits !== []) : ?>
+<section class="card" style="margin-bottom:18px;"><div class="card-head"><h2>Produits supprimés</h2></div>
+<?php foreach ($listeProduits as $prod) : ?>
+    <form class="js-restore-item" method="post" action="<?= app_e($base_url) ?>corbeille/produits/<?= app_e((string) $prod['id']) ?>/restaurer">
+        <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>"><button type="submit">Restaurer <?= app_e($prod['nom']) ?></button>
+    </form>
+    <?php if ($estAdmin) : ?><form class="js-hard-delete-item" method="post" action="<?= app_e($base_url) ?>corbeille/produits/<?= app_e((string) $prod['id']) ?>/supprimer-definitivement"><input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>"><button type="submit">Supprimer définitivement</button></form><?php endif; ?>
+<?php endforeach; ?>
 </section>
+<?php endif; ?>
 
-<section class="card">
-    <div class="card-head"><h2>Commandes supprimées</h2><span class="muted"><?= count($listeCommandes) ?> élément(s)</span></div>
-    <?php if ($listeCommandes === []) : ?>
-        <div class="card-body"><div class="empty"><h3>Aucune commande dans la corbeille</h3><p>Aucune commande supprimée.</p></div></div>
-    <?php else : ?>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th>Date</th><th class="num">Lignes</th><th>Supprimée le</th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($listeCommandes as $cmd) : ?>
-                    <tr>
-                        <td><?= app_e((string) $cmd['id']) ?></td>
-                        <td><strong><?= app_e($cmd['client_nom']) ?></strong></td>
-                        <td><?= app_e($cmd['statut']) ?></td>
-                        <td><?= app_e($cmd['date_commande']) ?></td>
-                        <td class="num"><?= app_e((string) $cmd['nb_lignes']) ?></td>
-                        <td><?= app_e($cmd['supprime_le']) ?></td>
-                        <td class="row-actions">
-                            <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/commandes/<?= app_e((string) $cmd['id']) ?>/restaurer" onsubmit="return confirm('Restaurer cette commande ?');">
-                                <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                <button type="submit">Restaurer</button>
-                            </form>
-                            <?php if ($peutSupprimerDefinitivement) : ?>
-                                <form class="inline-form" method="post" action="<?= app_e($base_url) ?>corbeille/commandes/<?= app_e((string) $cmd['id']) ?>/supprimer-definitivement" onsubmit="return confirm('Supprimer définitivement cette commande et ses lignes ? Cette action est irréversible.');">
-                                    <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>">
-                                    <button type="submit" class="danger">Supprimer définitivement</button>
-                                </form>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <div class="card-body"><p class="muted">La suppression définitive d’une commande supprime aussi ses lignes de commande.</p></div>
-    <?php endif; ?>
+<?php if ($listeClients !== []) : ?>
+<section class="card"><div class="card-head"><h2>Clients supprimés</h2></div>
+<?php foreach ($listeClients as $cl) : ?>
+    <form class="js-restore-item" method="post" action="<?= app_e($base_url) ?>corbeille/clients/<?= app_e((string) $cl['id']) ?>/restaurer">
+        <input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>"><button type="submit">Restaurer <?= app_e($cl['nom']) ?></button>
+    </form>
+    <?php if ($estAdmin) : ?><form class="js-hard-delete-item" method="post" action="<?= app_e($base_url) ?>corbeille/clients/<?= app_e((string) $cl['id']) ?>/supprimer-definitivement"><input type="hidden" name="csrf_token" value="<?= app_e($csrf_token) ?>"><button type="submit">Supprimer définitivement</button></form><?php endif; ?>
+<?php endforeach; ?>
 </section>
+<?php endif; ?>
 <?php
 $body = (string) ob_get_clean();
-$this->render('layout', ['title' => 'Corbeille · Papeterie', 'page' => 'corbeille', 'breadcrumb' => $breadcrumb, 'body' => $body, 'scripts' => '']);
+
+$this->render('layout', [
+    'title' => 'Corbeille · Papeterie',
+    'page' => 'corbeille',
+    'breadcrumb' => $breadcrumb,
+    'body' => $body,
+    'scripts' => $scripts,
+]);

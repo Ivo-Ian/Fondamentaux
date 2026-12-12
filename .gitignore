@@ -2,7 +2,7 @@
 /composer.lock
 /.vscode/
 /.vagrant/
-/.runway-creds.json
+/.runway-creds.json 
 /app/config/config.php
 /.env
 /database.sqlite
@@ -15,6 +15,5 @@
 /phpunit.xml
 /coverage/
 /clover.xml
-/tests
-/tests
-/tests
+Flightphp-Avancement-20261208.md
+/log/mails

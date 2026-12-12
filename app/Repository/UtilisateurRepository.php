@@ -108,14 +108,16 @@ final class UtilisateurRepository
      *     role: string,
      *     est_actif: int,
      *     tentatives_echec: int,
-     *     bloque_jusqua: string|null
+     *     bloque_jusqua: string|null,
+     *     email_verifie_le: string|null
      * }|null
      */
     public function trouverParEmail(string $email): ?array
     {
         $row = $this->db->fetchRow(
             'SELECT u.id, u.nom, u.email, u.mot_de_passe_hash, u.role_id,
-                    r.libelle AS role, u.est_actif, u.tentatives_echec, u.bloque_jusqua
+                    r.libelle AS role, u.est_actif, u.tentatives_echec, u.bloque_jusqua,
+                    u.email_verifie_le
              FROM utilisateurs u
              INNER JOIN roles r ON r.id = u.role_id
              WHERE u.email = ?',
@@ -127,6 +129,7 @@ final class UtilisateurRepository
         }
 
         $bloqueJusqua = $row['bloque_jusqua'];
+        $emailVerifieLe = $row['email_verifie_le'];
 
         return [
             'id' => (int) $row['id'],
@@ -138,7 +141,126 @@ final class UtilisateurRepository
             'est_actif' => (int) $row['est_actif'],
             'tentatives_echec' => (int) $row['tentatives_echec'],
             'bloque_jusqua' => is_string($bloqueJusqua) && $bloqueJusqua !== '' ? $bloqueJusqua : null,
+            'email_verifie_le' => is_string($emailVerifieLe) && $emailVerifieLe !== '' ? $emailVerifieLe : null,
         ];
+    }
+
+    /**
+     * Account data needed by the profile page and password change.
+     *
+     * The password hash is included because the service must verify the old
+     * password. The controller only forwards safe fields to the view.
+     *
+     * @return array{
+     *     id: int,
+     *     nom: string,
+     *     email: string,
+     *     mot_de_passe_hash: string,
+     *     role_id: int,
+     *     role: string,
+     *     email_verifie_le: string|null
+     * }|null
+     */
+    public function trouverParId(int $utilisateurId): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT u.id, u.nom, u.email, u.mot_de_passe_hash, u.role_id,
+                    r.libelle AS role, u.email_verifie_le
+             FROM utilisateurs u
+             INNER JOIN roles r ON r.id = u.role_id
+             WHERE u.id = ?',
+            [$utilisateurId]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        $emailVerifieLe = $row['email_verifie_le'];
+
+        return [
+            'id' => (int) $row['id'],
+            'nom' => (string) $row['nom'],
+            'email' => (string) $row['email'],
+            'mot_de_passe_hash' => (string) $row['mot_de_passe_hash'],
+            'role_id' => (int) $row['role_id'],
+            'role' => (string) $row['role'],
+            'email_verifie_le' => is_string($emailVerifieLe) && $emailVerifieLe !== '' ? $emailVerifieLe : null,
+        ];
+    }
+
+    /**
+     * Whether an e-mail belongs to another account than $idIgnore.
+     */
+    public function emailExistePourAutre(string $email, int $idIgnore): bool
+    {
+        $row = $this->db->fetchRow(
+            'SELECT id FROM utilisateurs WHERE email = ? AND id <> ?',
+            [$email, $idIgnore]
+        );
+
+        return $row !== null;
+    }
+
+    /**
+     * Update the two fields a user may edit on their own profile.
+     *
+     * role_id, langue_id and every other column are deliberately absent from
+     * this statement: a profile request can never change them.
+     */
+    public function modifierProfil(int $utilisateurId, string $nom, string $email): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET nom = ?, email = ? WHERE id = ?',
+            [$nom, $email, $utilisateurId]
+        );
+    }
+
+    /**
+     * Update only the display name.
+     *
+     * Used when a new e-mail is waiting for confirmation: the address must
+     * not change before the link is clicked.
+     */
+    public function modifierNom(int $utilisateurId, string $nom): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET nom = ? WHERE id = ?',
+            [$nom, $utilisateurId]
+        );
+    }
+
+    /**
+     * Mark the current address as verified without changing it.
+     */
+    public function marquerEmailVerifieSansChangement(int $utilisateurId, string $verifieLe): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET email_verifie_le = ? WHERE id = ?',
+            [$verifieLe, $utilisateurId]
+        );
+    }
+
+    /**
+     * Replace the address and mark it verified in one statement.
+     */
+    public function marquerEmailVerifie(int $utilisateurId, string $email, string $verifieLe): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET email = ?, email_verifie_le = ? WHERE id = ?',
+            [$email, $verifieLe, $utilisateurId]
+        );
+    }
+
+    /**
+     * Replace the password hash of one account.
+     */
+    public function modifierMotDePasse(int $utilisateurId, string $motDePasseHash): void
+    {
+        $this->db->runQuery(
+            'UPDATE utilisateurs SET mot_de_passe_hash = ? WHERE id = ?',
+            [$motDePasseHash, $utilisateurId]
+        );
     }
 
     /**
@@ -164,30 +286,38 @@ final class UtilisateurRepository
     }
 
     /**
-     * All accounts with their role label (admin screen). Never exposes the
-     * password hash.
+     * Every account with its role and verification date (admin screen).
      *
-     * @return list<array{id: int, nom: string, email: string, role_id: int, role: string, est_actif: int, cree_le: string}>
+     * @return list<array{
+     *     id: int,
+     *     nom: string,
+     *     email: string,
+     *     role_id: int,
+     *     role: string,
+     *     email_verifie_le: string|null
+     * }>
      */
-    public function listerUtilisateurs(): array
+    public function listerTous(): array
     {
         $rows = $this->db->fetchAll(
-            'SELECT u.id, u.nom, u.email, u.role_id, r.libelle AS role, u.est_actif, u.cree_le
+            'SELECT u.id, u.nom, u.email, u.role_id, r.libelle AS role, u.email_verifie_le
              FROM utilisateurs u
              INNER JOIN roles r ON r.id = u.role_id
-             ORDER BY u.nom ASC, u.id ASC'
+             ORDER BY u.nom, u.id'
         );
 
         $out = [];
         foreach ($rows as $row) {
+            $emailVerifieLe = $row['email_verifie_le'];
             $out[] = [
                 'id' => (int) $row['id'],
                 'nom' => (string) $row['nom'],
                 'email' => (string) $row['email'],
                 'role_id' => (int) $row['role_id'],
                 'role' => (string) $row['role'],
-                'est_actif' => (int) $row['est_actif'],
-                'cree_le' => (string) $row['cree_le'],
+                'email_verifie_le' => is_string($emailVerifieLe) && $emailVerifieLe !== ''
+                    ? $emailVerifieLe
+                    : null,
             ];
         }
 
@@ -195,61 +325,35 @@ final class UtilisateurRepository
     }
 
     /**
-     * One account with its role label (no password hash), null when absent.
-     *
-     * @return array{id: int, nom: string, email: string, role_id: int, role: string, est_actif: int}|null
-     */
-    public function trouverUtilisateur(int $id): ?array
-    {
-        $row = $this->db->fetchRow(
-            'SELECT u.id, u.nom, u.email, u.role_id, r.libelle AS role, u.est_actif
-             FROM utilisateurs u
-             INNER JOIN roles r ON r.id = u.role_id
-             WHERE u.id = ?',
-            [$id]
-        );
-
-        if ($row === null) {
-            return null;
-        }
-
-        return [
-            'id' => (int) $row['id'],
-            'nom' => (string) $row['nom'],
-            'email' => (string) $row['email'],
-            'role_id' => (int) $row['role_id'],
-            'role' => (string) $row['role'],
-            'est_actif' => (int) $row['est_actif'],
-        ];
-    }
-
-    /**
-     * @return list<array{id: int, libelle: string}>
+     * @return list<string> Role labels, sorted for a stable select
      */
     public function listerRoles(): array
     {
-        $rows = $this->db->fetchAll('SELECT id, libelle FROM roles ORDER BY id');
+        $rows = $this->db->fetchAll('SELECT libelle FROM roles ORDER BY libelle');
 
         $out = [];
         foreach ($rows as $row) {
-            $out[] = [
-                'id' => (int) $row['id'],
-                'libelle' => (string) $row['libelle'],
-            ];
+            $out[] = (string) $row['libelle'];
         }
 
         return $out;
     }
 
     /**
-     * Number of accounts currently holding the administrateur role.
+     * Number of administrators other than $utilisateurId.
      */
-    public function compterAdministrateurs(): int
+    public function compterAdministrateursSauf(int $utilisateurId): int
     {
         $valeurs = $this->db->fetchColumn(
-            "SELECT COUNT(*) FROM utilisateurs u
+            'SELECT COUNT(*)
+             FROM utilisateurs u
              INNER JOIN roles r ON r.id = u.role_id
-             WHERE r.libelle = 'administrateur'"
+             WHERE r.libelle = ? AND u.id <> ?',
+            ['administrateur', $utilisateurId]
+        );
+
+        return (int) ($valeurs[0] ?? 0);
+    }
         );
 
         return (int) ($valeurs[0] ?? 0);

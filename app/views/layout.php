@@ -48,11 +48,19 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
 
             <nav class="nav" aria-label="Navigation principale">
                 <p class="nav-section">Pilotage</p>
-                <a href="<?= app_e($base_url) ?>"
-                   class="<?= $pageCourante === 'accueil' ? 'is-active' : '' ?>"
-                   <?= $pageCourante === 'accueil' ? 'aria-current="page"' : '' ?>>
-                    <span class="nav-label"><?= app_icon('dashboard') ?><span>Tableau de bord</span></span>
-                </a>
+                <?php if ($roleUtilisateur === 'utilisateur') : ?>
+                    <a href="<?= app_e($base_url) ?>commandes/nouvelle"
+                       class="<?= $pageCourante === 'commandes_nouvelle' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'commandes_nouvelle' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('plus') ?><span>Nouvelle commande</span></span>
+                    </a>
+                <?php else : ?>
+                    <a href="<?= app_e($base_url) ?>"
+                       class="<?= $pageCourante === 'accueil' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'accueil' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('dashboard') ?><span>Tableau de bord</span></span>
+                    </a>
+                <?php endif; ?>
 
                 <p class="nav-section">Gestion</p>
                 <a href="<?= app_e($base_url) ?>posts"
@@ -75,29 +83,54 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
                    <?= $pageCourante === 'categories' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('tag') ?><span>Catégories</span></span>
                 </a>
-                <span class="nav-disabled" aria-disabled="true">
+                <?php if ($roleUtilisateur === 'gestionnaire') : ?>
+                    <a href="<?= app_e($base_url) ?>stock"
+                       class="<?= $pageCourante === 'stock' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'stock' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('inbox') ?><span>Stock</span></span>
+                    </a>
+                <?php endif; ?>
+                <a href="<?= app_e($base_url) ?>commandes"
+                   class="<?= $pageCourante === 'commandes' ? 'is-active' : '' ?>"
+                   <?= $pageCourante === 'commandes' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-label"><?= app_icon('orders') ?><span>Commandes</span></span>
                     <span class="count">à venir</span>
                 </span>
                 <?php if (in_array($roleUtilisateur, ['gestionnaire', 'administrateur'], true)) : ?>
-                <a href="<?= app_e($base_url) ?>corbeille"
-                   class="<?= $pageCourante === 'corbeille' ? 'is-active' : '' ?>"
-                   <?= $pageCourante === 'corbeille' ? 'aria-current="page"' : '' ?>>
-                    <span class="nav-label"><?= app_icon('inbox') ?><span>Corbeille</span></span>
-                </a>
+                    <p class="nav-section">Suivi</p>
+                    <a href="<?= app_e($base_url) ?>corbeille"
+                       class="<?= $pageCourante === 'corbeille' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'corbeille' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('trash') ?><span>Corbeille</span></span>
+                    </a>
                 <?php endif; ?>
+
                 <?php if ($roleUtilisateur === 'administrateur') : ?>
-                <p class="nav-section">Administration</p>
-                <a href="<?= app_e($base_url) ?>admin/utilisateurs"
-                   class="<?= $pageCourante === 'utilisateurs' ? 'is-active' : '' ?>"
-                   <?= $pageCourante === 'utilisateurs' ? 'aria-current="page"' : '' ?>>
-                    <span class="nav-label"><?= app_icon('shield') ?><span>Utilisateurs</span></span>
-                </a>
-                <a href="<?= app_e($base_url) ?>admin/journal"
-                   class="<?= $pageCourante === 'journal' ? 'is-active' : '' ?>"
-                   <?= $pageCourante === 'journal' ? 'aria-current="page"' : '' ?>>
-                    <span class="nav-label"><?= app_icon('posts') ?><span>Journal</span></span>
-                </a>
+                    <p class="nav-section">Administration</p>
+                    <a href="<?= app_e($base_url) ?>admin/utilisateurs"
+                       class="<?= $pageCourante === 'admin_utilisateurs' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'admin_utilisateurs' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('shield') ?><span>Utilisateurs &amp; rôles</span></span>
+                    </a>
+                    <a href="<?= app_e($base_url) ?>admin/emails"
+                       class="<?= $pageCourante === 'admin_emails' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'admin_emails' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('mail') ?><span>E-mails simulés</span></span>
+                    </a>
+                    <a href="<?= app_e($base_url) ?>admin/journal"
+                       class="<?= $pageCourante === 'journal' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'journal' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('posts') ?><span>Journal</span></span>
+                    </a>
+                <?php endif; ?>
+
+                <?php if ($utilisateurConnecte !== null) : ?>
+                    <p class="nav-section">Compte</p>
+                    <a href="<?= app_e($base_url) ?>profil"
+                       class="<?= $pageCourante === 'profil' ? 'is-active' : '' ?>"
+                       <?= $pageCourante === 'profil' ? 'aria-current="page"' : '' ?>>
+                        <span class="nav-label"><?= app_icon('user') ?><span>Mon profil</span></span>
+                    </a>
                 <?php endif; ?>
             </nav>
 
@@ -153,6 +186,15 @@ $initiales = strtoupper(mb_substr($nomUtilisateur, 0, 2, 'UTF-8'));
             </header>
 
             <main class="content" id="contenu">
+                <?php if ($utilisateurConnecte !== null && ($utilisateurConnecte['email_verifie'] ?? true) !== true) : ?>
+                    <div class="alert alert-warning" role="status" style="margin-bottom: 16px;">
+                        <span class="alert-icon" aria-hidden="true"><?= app_icon('alert', 13) ?></span>
+                        <div>
+                            Votre adresse e-mail n'est pas vérifiée : les actions d'écriture sont bloquées.
+                            <a href="<?= app_e($base_url) ?>verification-email">Gérer la vérification</a>.
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <?= $body ?? '' ?>
             </main>
         </div>
