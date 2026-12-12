@@ -68,6 +68,13 @@ INSERT INTO commandes (client_id, utilisateur_id, statut_id, date_commande, note
 (6, 2, 2, '2026-12-03 13:05:00', NULL, NULL),
 (4, 4, 1, '2026-12-05 17:30:00', NULL, NULL);
 
+-- Historique initial des statuts (ancien = NULL : création de la commande)
+INSERT INTO historique_statuts_commande
+    (commande_id, ancien_statut_id, nouveau_statut_id, utilisateur_id, cree_le)
+SELECT id, NULL, statut_id, utilisateur_id, date_commande
+FROM commandes
+WHERE supprime_le IS NULL;
+
 INSERT INTO lignes_commande (commande_id, produit_id, quantite, prix_unitaire) VALUES
 (1,  1,  5,   500), (1,  5,  3,  1800),
 (2,  6,  2,  3200), (2,  3, 10,   300),
