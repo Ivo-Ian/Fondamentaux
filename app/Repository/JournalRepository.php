@@ -34,6 +34,14 @@ final class JournalRepository
             $conditions[] = 'j.utilisateur_id = ?';
             $params[] = $filtres['utilisateur_id'];
         }
+        if (isset($filtres['date_debut']) && is_string($filtres['date_debut']) && $filtres['date_debut'] !== '') {
+            $conditions[] = 'j.cree_le >= ?';
+            $params[] = $filtres['date_debut'];
+        }
+        if (isset($filtres['date_fin']) && is_string($filtres['date_fin']) && $filtres['date_fin'] !== '') {
+            $conditions[] = 'j.cree_le <= ?';
+            $params[] = $filtres['date_fin'];
+        }
         $where = $conditions ? implode(' AND ', $conditions) : '1=1';
         $rows = $this->db->fetchAll(
             "SELECT j.id, j.utilisateur_id, j.type_action_id, j.entite, j.entite_id, j.details, j.cree_le
@@ -73,6 +81,14 @@ final class JournalRepository
         if (isset($filtres['utilisateur_id']) && is_int($filtres['utilisateur_id'])) {
             $conditions[] = 'utilisateur_id = ?';
             $params[] = $filtres['utilisateur_id'];
+        }
+        if (isset($filtres['date_debut']) && is_string($filtres['date_debut']) && $filtres['date_debut'] !== '') {
+            $conditions[] = 'cree_le >= ?';
+            $params[] = $filtres['date_debut'];
+        }
+        if (isset($filtres['date_fin']) && is_string($filtres['date_fin']) && $filtres['date_fin'] !== '') {
+            $conditions[] = 'cree_le <= ?';
+            $params[] = $filtres['date_fin'];
         }
         $where = $conditions ? implode(' AND ', $conditions) : '1=1';
         $v = $this->db->fetchColumn("SELECT COUNT(*) FROM journal_actions WHERE {$where}", $params);
